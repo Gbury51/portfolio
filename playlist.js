@@ -7,7 +7,7 @@
       Exemple : "https://www.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxxxxxxxxxx"
       - La playlist doit être « Publique » ou « Non répertoriée ».
       - Tant que cette ligne est vide (""), le lecteur reste en mode démonstration. */
-const PLAYLIST_YOUTUBE = "";
+const PLAYLIST_YOUTUBE = "https://www.youtube.com/watch?v=mMfxI3r_LyA&list=RDmMfxI3r_LyA&start_radio=1";
 
 /* 2) (Optionnel) Un titre et une phrase pour chaque morceau, DANS L'ORDRE de ta playlist.
       C'est l'occasion d'expliquer pourquoi tu l'as choisi : ça aide à mieux te connaître.
