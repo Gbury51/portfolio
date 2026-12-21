@@ -16,10 +16,18 @@
   <header class="topbar">
     <button class="activities" id="btn-activites">Activités</button>
     <div class="clock" id="horloge" aria-live="off"></div>
-    <div class="tray" aria-hidden="true">
+    <div class="right">
+      <div class="mini" id="mini-lecteur" hidden>
+        <button type="button" class="mini-titre" id="mini-titre" title="Rouvrir le lecteur">Musique</button>
+        <button type="button" id="mini-prec" aria-label="Morceau précédent"></button>
+        <button type="button" id="mini-lecture" aria-label="Lecture ou pause"></button>
+        <button type="button" id="mini-suiv" aria-label="Morceau suivant"></button>
+      </div>
+      <div class="tray" aria-hidden="true">
       <svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10.5 10.5 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>
       <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>
       <svg viewBox="0 0 24 24"><rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3"/></svg>
+      </div>
     </div>
   </header>
 
@@ -62,9 +70,9 @@
     <header class="titlebar" id="barre-cv">
       <span class="win-title">CV.pdf</span>
       <div class="win-buttons">
-        <button type="button" id="cv-reduire" aria-label="Réduire">&#8211;</button>
-        <button type="button" id="cv-agrandir" aria-label="Agrandir ou restaurer">&#9633;</button>
-        <button type="button" id="cv-fermer" class="close" aria-label="Fermer">&#10005;</button>
+        <button type="button" class="b-reduire" id="cv-reduire" aria-label="Réduire">&#8211;</button>
+        <button type="button" class="b-agrandir" id="cv-agrandir" aria-label="Agrandir ou restaurer">&#9633;</button>
+        <button type="button" class="close b-fermer" id="cv-fermer" aria-label="Fermer">&#10005;</button>
       </div>
     </header>
     <div class="win-body">
@@ -72,6 +80,53 @@
         <p class="fallback">Ton navigateur n'affiche pas les PDF ici.
           <a href="cv.pdf" target="_blank" rel="noopener">Ouvrir le CV dans un nouvel onglet</a></p>
       </object>
+    </div>
+    <div class="rz rz-e" data-dir="e"></div>
+    <div class="rz rz-s" data-dir="s"></div>
+    <div class="rz rz-se" data-dir="se"></div>
+  </section>
+
+  <!-- Fenêtre Musique -->
+  <section class="window fen-musique" id="fenetre-musique" role="dialog" aria-label="Lecteur de musique">
+    <header class="titlebar">
+      <span class="win-title">Musique</span>
+      <div class="win-buttons">
+        <button type="button" class="b-reduire" aria-label="Réduire">&#8211;</button>
+        <button type="button" class="b-agrandir" aria-label="Agrandir ou restaurer">&#9633;</button>
+        <button type="button" class="close b-fermer" aria-label="Fermer">&#10005;</button>
+      </div>
+    </header>
+    <div class="win-body player">
+      <div class="lect-grille">
+        <div class="lect-principal">
+          <div class="pochette" id="pochette">
+            <div id="yt-conteneur"></div>
+            <div class="pochette-demo" id="pochette-demo" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+            </div>
+          </div>
+          <div class="infos">
+            <div class="titre" id="lect-titre">Musique</div>
+            <div class="sous" id="lect-note"></div>
+          </div>
+          <div class="progression">
+            <span id="lect-pos">0:00</span>
+            <input type="range" id="lect-barre" min="0" max="100" value="0" step="1" aria-label="Progression du morceau">
+            <span id="lect-dur">0:00</span>
+          </div>
+          <div class="commandes">
+            <button type="button" id="lect-prec" aria-label="Morceau précédent"></button>
+            <button type="button" id="lect-play" class="principal" aria-label="Lecture"></button>
+            <button type="button" id="lect-suiv" aria-label="Morceau suivant"></button>
+            <label class="volume">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>
+              <input type="range" id="lect-vol" min="0" max="100" value="80" aria-label="Volume">
+            </label>
+          </div>
+          <p class="mention" id="lect-mode"></p>
+        </div>
+        <ol class="pistes" id="lect-pistes" aria-label="Liste des morceaux"></ol>
+      </div>
     </div>
     <div class="rz rz-e" data-dir="e"></div>
     <div class="rz rz-s" data-dir="s"></div>
@@ -90,6 +145,12 @@
           <svg viewBox="0 0 48 56" aria-hidden="true"><path d="M6 4h26l12 12v36H6z" fill="#f2f2f2"/><path d="M32 4v12h12z" fill="#c9c9c9"/><rect x="6" y="30" width="38" height="14" fill="#e95420"/><text x="25" y="41" text-anchor="middle" font-family="Ubuntu, sans-serif" font-size="11" font-weight="700" fill="#fff">PDF</text></svg>
         </span>
         <span class="app-name">CV.pdf</span>
+      </button>
+      <button class="app" type="button" data-action="musique">
+        <span class="app-icon tuile" style="background:#c01c28">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+        </span>
+        <span class="app-name">Musique</span>
       </button>
       <button class="app" type="button" data-action="bientot">
         <span class="app-icon tuile" style="background:#77216f">
@@ -126,5 +187,7 @@
   </div>
 
   <script src="script.js"></script>
+  <script src="musique/playlist.js"></script>
+  <script src="musique/lecteur.js"></script>
 </body>
 </html>
