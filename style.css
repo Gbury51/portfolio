@@ -115,3 +115,51 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .rz-s  { left: 0; right: 14px; bottom: 0; height: 6px; cursor: ns-resize; }
 .rz-se { right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; }
 .window.maximized .rz { display: none; }
+
+/* Menu "Afficher les applications" */
+.appgrid {
+  position: fixed; inset: 30px 0 0 68px; z-index: 6;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 36px 24px 24px; overflow-y: auto;
+  background: rgba(24, 6, 18, 0.84); backdrop-filter: blur(14px);
+  animation: apparition 0.15s ease-out;
+}
+.appgrid[hidden] { display: none; }
+@keyframes apparition { from { opacity: 0; } to { opacity: 1; } }
+
+.search {
+  width: min(420px, 100%); height: 40px; padding: 0 14px; margin-bottom: 44px;
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255, 255, 255, 0.12); border: 2px solid transparent; border-radius: 999px;
+}
+.search:focus-within { border-color: var(--orange); }
+.search svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--texte); stroke-width: 2; stroke-linecap: round; opacity: 0.8; }
+.search input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: 0;
+  color: var(--texte); font: inherit; font-size: 15px;
+}
+.search input::placeholder { color: rgba(255, 255, 255, 0.55); }
+
+.apps {
+  width: min(760px, 100%);
+  display: grid; grid-template-columns: repeat(auto-fill, 128px);
+  justify-content: center; gap: 20px 16px;
+}
+.app {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 14px 6px; border-radius: 12px; font-size: 14px; text-align: center;
+}
+.app:hover { background: rgba(255, 255, 255, 0.1); }
+.app[hidden] { display: none; }
+.app-icon { width: 64px; height: 64px; display: grid; place-items: center; }
+.app-icon svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)); }
+.app-icon.tuile { border-radius: 14px; }
+.app-icon.tuile svg {
+  width: 34px; height: 34px; filter: none;
+  fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.aucun { margin-top: 3rem; color: rgba(255, 255, 255, 0.6); }
+.dock-item.active { background: rgba(255, 255, 255, 0.2); }
+
+@media (max-width: 600px) { .appgrid { left: 56px; padding-top: 24px; } .apps { grid-template-columns: repeat(auto-fill, 96px); gap: 12px 8px; } }
+@media (prefers-reduced-motion: reduce) { .appgrid { animation: none; } }
