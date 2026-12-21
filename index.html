@@ -78,6 +78,53 @@
     <div class="rz rz-se" data-dir="se"></div>
   </section>
 
+  <!-- Menu "Afficher les applications" (comme sous Ubuntu) -->
+  <div class="appgrid" id="menu-apps" hidden>
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+      <input id="recherche-apps" type="search" placeholder="Saisissez pour rechercher" autocomplete="off" aria-label="Rechercher une application">
+    </div>
+    <div class="apps" id="liste-apps">
+      <button class="app" type="button" data-action="cv">
+        <span class="app-icon">
+          <svg viewBox="0 0 48 56" aria-hidden="true"><path d="M6 4h26l12 12v36H6z" fill="#f2f2f2"/><path d="M32 4v12h12z" fill="#c9c9c9"/><rect x="6" y="30" width="38" height="14" fill="#e95420"/><text x="25" y="41" text-anchor="middle" font-family="Ubuntu, sans-serif" font-size="11" font-weight="700" fill="#fff">PDF</text></svg>
+        </span>
+        <span class="app-name">CV.pdf</span>
+      </button>
+      <button class="app" type="button" data-action="bientot">
+        <span class="app-icon tuile" style="background:#77216f">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </span>
+        <span class="app-name">Projets</span>
+      </button>
+      <button class="app" type="button" data-action="bientot">
+        <span class="app-icon tuile" style="background:#4e9a06">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+        </span>
+        <span class="app-name">Paramètres</span>
+      </button>
+      <button class="app" type="button" data-action="bientot">
+        <span class="app-icon tuile" style="background:#3584e4">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        </span>
+        <span class="app-name">Fichiers</span>
+      </button>
+      <button class="app" type="button" data-action="bientot">
+        <span class="app-icon tuile" style="background:#2b2b2b">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/></svg>
+        </span>
+        <span class="app-name">Terminal</span>
+      </button>
+      <button class="app" type="button" data-action="bientot">
+        <span class="app-icon tuile" style="background:#e95420">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        </span>
+        <span class="app-name">Navigateur web</span>
+      </button>
+    </div>
+    <p class="aucun" id="aucun-resultat" hidden>Aucun résultat</p>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>
