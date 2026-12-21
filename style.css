@@ -199,7 +199,7 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
   border-radius: 10px; overflow: hidden;
   background: linear-gradient(135deg, var(--violet), var(--orange));
 }
-.pochette iframe, .pochette #yt-conteneur { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pochette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .pochette-demo { position: absolute; inset: 0; display: grid; place-items: center; }
 .pochette-demo svg {
   width: 72px; height: 72px; fill: none; stroke: rgba(255, 255, 255, 0.9);
@@ -241,4 +241,58 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
   .lect-grille { flex-direction: row; overflow: hidden; }
   .lect-principal { flex: 0 0 52%; overflow-y: auto; }
   .pistes { overflow-y: auto; padding-top: 16px; }
+}
+
+/* ---------- Message temporaire ---------- */
+.toast {
+  position: fixed; z-index: 20; bottom: 24px; left: calc(50% + 34px); transform: translateX(-50%);
+  max-width: min(520px, 90vw); padding: 12px 18px; border-radius: 10px;
+  background: #2b2b2b; border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); font-size: 14px; text-align: center;
+}
+
+/* ---------- Dock : lien LinkedIn ---------- */
+a.dock-item { text-decoration: none; }
+a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+/* ---------- Lecteur : artiste et lien Deezer ---------- */
+.infos .artiste { font-size: 14px; color: rgba(255, 255, 255, 0.85); }
+.lien-deezer { font-size: 12px; color: #fff; }
+
+/* ---------- Fenêtre Fichiers ---------- */
+.fen-fichiers {
+  top: 80px; left: 150px;
+  width: min(640px, calc(100vw - 110px)); height: min(420px, calc(100vh - 100px));
+}
+.win-body.fichiers { background: #2b2b2b; display: flex; flex-direction: column; }
+.fich-chemin {
+  flex: none; padding: 8px 16px; font-size: 13px;
+  background: #333; color: rgba(255, 255, 255, 0.8); border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.fich-grille {
+  flex: 1; overflow: auto; padding: 16px;
+  display: grid; grid-template-columns: repeat(auto-fill, 110px); grid-auto-rows: min-content;
+  gap: 12px; align-content: start;
+}
+.fich { padding: 10px 4px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; }
+.fich:hover { background: rgba(255, 255, 255, 0.08); }
+.fich svg { width: 64px; height: 52px; }
+
+/* ---------- Fenêtre Terminal ---------- */
+.fen-terminal {
+  top: 110px; left: 190px;
+  width: min(700px, calc(100vw - 110px)); height: min(420px, calc(100vh - 100px));
+}
+.win-body.terminal-corps {
+  background: #300a24; padding: 10px 12px; overflow-y: auto; cursor: text;
+  font-family: "Ubuntu Mono", ui-monospace, monospace; font-size: 15px; line-height: 1.35; color: #eeeeec;
+}
+#terminal-sortie div { min-height: 1.35em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.invite { color: #8ae234; font-weight: 700; }
+.chemin { color: #729fcf; font-weight: 700; }
+.terminal-ligne { display: flex; align-items: baseline; }
+.terminal-ligne > span { flex: none; }
+.terminal-ligne input {
+  flex: 1; min-width: 0; padding: 0 0 0 1ch; background: none; border: 0; outline: 0;
+  color: inherit; font: inherit; caret-color: #eeeeec;
 }
