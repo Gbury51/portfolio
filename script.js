@@ -20,10 +20,11 @@ const barre = document.getElementById("barre-cv");
 const MIN_L = 280, MIN_H = 200, HAUT = 30, DOCK = 68;
 
 // Un clic ou un double-clic sur l'icône ouvre la fenêtre
-icone.addEventListener("click", () => {
+function ouvrirCV() {
   icone.classList.add("selected");
   fenetre.classList.add("open");
-});
+}
+icone.addEventListener("click", ouvrirCV);
 document.getElementById("bureau").addEventListener("click", (e) => {
   if (!icone.contains(e.target)) icone.classList.remove("selected");
 });
@@ -87,5 +88,58 @@ fenetre.querySelectorAll(".rz").forEach((poignee) => {
     };
     poignee.addEventListener("pointermove", bouger);
     poignee.addEventListener("pointerup", fin);
+  });
+});
+
+// ---------- Menu "Afficher les applications" ----------
+const menu = document.getElementById("menu-apps");
+const boutonApps = document.getElementById("btn-apps");
+const champ = document.getElementById("recherche-apps");
+const apps = [...document.querySelectorAll("#liste-apps .app")];
+const aucun = document.getElementById("aucun-resultat");
+
+function ouvrirMenu() {
+  menu.hidden = false;
+  boutonApps.classList.add("active");
+  boutonApps.setAttribute("aria-expanded", "true");
+  champ.value = "";
+  filtrer();
+  champ.focus();
+}
+function fermerMenu() {
+  menu.hidden = true;
+  boutonApps.classList.remove("active");
+  boutonApps.setAttribute("aria-expanded", "false");
+}
+function basculerMenu() { menu.hidden ? ouvrirMenu() : fermerMenu(); }
+
+// Recherche : ignore les accents et les majuscules
+const simplifier = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function filtrer() {
+  const terme = simplifier(champ.value.trim());
+  let visibles = 0;
+  apps.forEach((a) => {
+    const ok = simplifier(a.textContent).includes(terme);
+    a.hidden = !ok;
+    if (ok) visibles++;
+  });
+  aucun.hidden = visibles > 0;
+}
+champ.addEventListener("input", filtrer);
+
+boutonApps.addEventListener("click", basculerMenu);
+document.getElementById("btn-activites").addEventListener("click", basculerMenu);
+
+// Fermer : touche Échap, ou clic sur le fond du menu
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) fermerMenu(); });
+menu.addEventListener("click", (e) => {
+  if (!e.target.closest(".app, .search")) fermerMenu();
+});
+
+// Lancer une application depuis la grille
+apps.forEach((a) => {
+  a.addEventListener("click", () => {
+    if (a.dataset.action === "cv") { fermerMenu(); ouvrirCV(); }
+    // Les autres applications seront reliées plus tard (data-action="bientot")
   });
 });
