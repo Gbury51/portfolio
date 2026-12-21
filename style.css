@@ -163,3 +163,82 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
 @media (max-width: 600px) { .appgrid { left: 56px; padding-top: 24px; } .apps { grid-template-columns: repeat(auto-fill, 96px); gap: 12px 8px; } }
 @media (prefers-reduced-motion: reduce) { .appgrid { animation: none; } }
+
+/* ---------- Fenêtre réduite : cachée mais toujours active (la musique continue) ---------- */
+[hidden] { display: none !important; }
+.window.reduite { visibility: hidden; pointer-events: none; }
+
+/* ---------- Mini lecteur dans la barre du haut ---------- */
+.right { justify-self: end; height: 100%; display: flex; align-items: center; }
+.mini {
+  height: 22px; margin-right: 6px; padding: 0 4px;
+  display: flex; align-items: center; gap: 2px;
+  background: rgba(255, 255, 255, 0.1); border-radius: 999px;
+}
+.mini button { height: 22px; min-width: 22px; border-radius: 999px; display: grid; place-items: center; }
+.mini button:hover { background: rgba(255, 255, 255, 0.2); }
+.mini svg { width: 12px; height: 12px; fill: #fff; }
+.mini .mini-titre {
+  max-width: 170px; padding: 0 8px; font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 600px) { .mini .mini-titre { display: none; } }
+
+/* ---------- Lecteur de musique ---------- */
+.fen-musique {
+  top: 90px; left: 140px;
+  width: min(820px, calc(100vw - 110px)); height: min(500px, calc(100vh - 100px));
+  min-width: 300px;
+}
+.win-body.player { background: #1d0b17; container-type: inline-size; }
+.lect-grille { height: 100%; display: flex; flex-direction: column; overflow-y: auto; }
+.lect-principal { flex: none; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+.pochette {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 170px;
+  border-radius: 10px; overflow: hidden;
+  background: linear-gradient(135deg, var(--violet), var(--orange));
+}
+.pochette iframe, .pochette #yt-conteneur { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.pochette-demo { position: absolute; inset: 0; display: grid; place-items: center; }
+.pochette-demo svg {
+  width: 72px; height: 72px; fill: none; stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+}
+
+.infos .titre { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+.infos .sous { min-height: 1.3em; font-size: 13px; color: rgba(255, 255, 255, 0.65); }
+
+.progression { display: flex; align-items: center; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.progression input, .volume input { accent-color: var(--orange); }
+.progression input { flex: 1; min-width: 0; }
+
+.commandes { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; }
+.commandes > button {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; background: rgba(255, 255, 255, 0.1);
+}
+.commandes > button:hover { background: rgba(255, 255, 255, 0.2); }
+.commandes > button.principal { width: 52px; height: 52px; background: var(--orange); }
+.commandes > button svg { width: 20px; height: 20px; fill: #fff; }
+.volume { display: flex; align-items: center; gap: 6px; }
+.volume svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.volume input { width: 90px; }
+.mention { margin: 0; font-size: 12px; color: rgba(255, 255, 255, 0.55); }
+
+.pistes { flex: 1 1 auto; min-height: 120px; margin: 0; padding: 0 8px 12px; list-style: none; }
+.pistes button {
+  width: 100%; padding: 9px 10px; border-radius: 6px;
+  display: flex; gap: 12px; font-size: 14px; text-align: left;
+}
+.pistes button:hover { background: rgba(255, 255, 255, 0.08); }
+.pistes button[aria-current="true"] { background: rgba(233, 84, 32, 0.3); font-weight: 500; }
+.pistes .num { flex: none; width: 1.6em; text-align: right; color: rgba(255, 255, 255, 0.5); }
+.pistes .nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Fenêtre large : le lecteur à gauche, la liste des morceaux à droite */
+@container (min-width: 640px) {
+  .lect-grille { flex-direction: row; overflow: hidden; }
+  .lect-principal { flex: 0 0 52%; overflow-y: auto; }
+  .pistes { overflow-y: auto; padding-top: 16px; }
+}
