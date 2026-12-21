@@ -160,11 +160,150 @@ menu.addEventListener("click", (e) => {
 });
 
 // Lancer une application depuis la grille
-apps.forEach((a) => {
-  a.addEventListener("click", () => {
-    const action = a.dataset.action;
-    if (action === "cv") { fermerMenu(); ouvrirCV(); }
-    else if (action === "musique") { fermerMenu(); window.ouvrirMusique(); }
-    // Les autres applications seront reliées plus tard (data-action="bientot")
-  });
+apps.forEach((a) => a.addEventListener("click", () => lancer(a.dataset.action)));
+
+// ---------- Petit message temporaire en bas du bureau ----------
+function afficherMessage(texte) {
+  const ancien = document.querySelector(".toast");
+  if (ancien) ancien.remove();
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");
+  toast.textContent = texte;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 6000);
+}
+
+
+// ---------- Lancer une application (menu, dock, fenêtre Fichiers, terminal) ----------
+const fenetreFichiers = document.getElementById("fenetre-fichiers");
+const fenetreTerminal = document.getElementById("fenetre-terminal");
+initFenetre(fenetreFichiers);
+initFenetre(fenetreTerminal);
+
+function lancer(nom) {
+  fermerMenu();
+  switch (nom) {
+    case "cv":
+      ouvrirCV();
+      break;
+    case "musique":
+      if (typeof window.ouvrirMusique === "function") window.ouvrirMusique();
+      else afficherMessage("Le lecteur n'a pas pu se charger. Vérifie que le dossier « musique » (avec playlist.js et lecteur.js) est bien dans ton dépôt GitHub.");
+      break;
+    case "fichiers":
+      ouvrirFenetre(fenetreFichiers);
+      break;
+    case "terminal":
+      ouvrirFenetre(fenetreTerminal);
+      termSaisie.focus();
+      break;
+    default:
+      afficherMessage("Cette application arrive bientôt.");
+  }
+}
+
+// Dock à gauche
+document.getElementById("dock-fichiers").addEventListener("click", () => lancer("fichiers"));
+document.getElementById("dock-terminal").addEventListener("click", () => lancer("terminal"));
+
+// Lien LinkedIn : on prévient si l'adresse d'exemple n'a pas encore été remplacée
+document.getElementById("dock-linkedin").addEventListener("click", (e) => {
+  if (e.currentTarget.getAttribute("href").toLowerCase().includes("ton-profil")) {
+    e.preventDefault();
+    afficherMessage("Remplace l'adresse LinkedIn d'exemple dans index.html (cherche « ton-profil »).");
+  }
 });
+
+// Dossiers de la fenêtre Fichiers
+fenetreFichiers.querySelectorAll(".fich").forEach((d) => {
+  d.addEventListener("click", () => lancer(d.dataset.lancer));
+});
+
+// ---------- Terminal ----------
+const termCorps = document.getElementById("terminal-corps");
+const termSortie = document.getElementById("terminal-sortie");
+const termSaisie = document.getElementById("terminal-saisie");
+const historique = [];
+let posHistorique = 0;
+
+function termEcrire(texte) {
+  const ligne = document.createElement("div");
+  ligne.textContent = texte;
+  termSortie.appendChild(ligne);
+}
+// Affiche la ligne tapée, précédée de l'invite de commande
+function termInvite(commande) {
+  const ligne = document.createElement("div");
+  const utilisateur = document.createElement("span");
+  utilisateur.className = "invite";
+  utilisateur.textContent = "guillaume@portfolio";
+  const chemin = document.createElement("span");
+  chemin.className = "chemin";
+  chemin.textContent = "~";
+  ligne.append(utilisateur, ":", chemin, "$ " + commande);
+  termSortie.appendChild(ligne);
+}
+
+const COMMANDES = {
+  help() {
+    [
+      "Commandes disponibles :",
+      "  help          afficher cette aide",
+      "  whoami        qui suis-je ?",
+      "  ls            lister les dossiers",
+      "  pwd           afficher le dossier courant",
+      "  date          afficher la date et l'heure",
+      "  echo <texte>  répéter un texte",
+      "  open <nom>    ouvrir cv, musique, fichiers ou projets",
+      "  clear         effacer l'écran",
+      "  exit          fermer le terminal",
+    ].forEach(termEcrire);
+  },
+  whoami() { termEcrire("Guillaume Bury – Administrateur systèmes et réseaux, Reims."); },
+  ls() { termEcrire("cv  musique  projets"); },
+  pwd() { termEcrire("/home/guillaume"); },
+  date() { termEcrire(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium" })); },
+  echo(args) { termEcrire(args.join(" ")); },
+  open(args) {
+    const cible = (args[0] || "").toLowerCase();
+    if (["cv", "musique", "fichiers", "projets"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
+    else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, fichiers, projets)");
+  },
+  clear() { termSortie.textContent = ""; },
+  exit() { fenetreTerminal.classList.remove("open"); },
+};
+
+function executer(ligne) {
+  termInvite(ligne);
+  const [cmd, ...args] = ligne.trim().split(/\s+/);
+  if (!cmd) return;
+  if (Object.prototype.hasOwnProperty.call(COMMANDES, cmd)) COMMANDES[cmd](args);
+  else termEcrire("bash : " + cmd + " : commande introuvable");
+}
+
+termSaisie.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    const ligne = termSaisie.value;
+    if (ligne.trim()) historique.push(ligne);
+    posHistorique = historique.length;
+    termSaisie.value = "";
+    executer(ligne);
+    termCorps.scrollTop = termCorps.scrollHeight;
+  } else if (e.key === "ArrowUp" && posHistorique > 0) {
+    e.preventDefault();
+    termSaisie.value = historique[--posHistorique];
+  } else if (e.key === "ArrowDown") {
+    e.preventDefault();
+    posHistorique = Math.min(posHistorique + 1, historique.length);
+    termSaisie.value = historique[posHistorique] || "";
+  }
+});
+// Un clic dans le terminal place le curseur sur la ligne de commande (sauf pour sélectionner du texte)
+termCorps.addEventListener("click", () => {
+  if (!window.getSelection().toString()) termSaisie.focus();
+});
+
+termEcrire("Bienvenue sur le portfolio de Guillaume Bury.");
+termEcrire("Tape « help » pour voir les commandes disponibles.");
+termEcrire("");
