@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Guillaume Bury – Technicien systèmes et réseaux</title>
-  <meta name="description" content="Portfolio de Guillaume Bury, technicien systèmes et réseaux à Reims : Windows Server, Active Directory, Microsoft 365, PowerShell.">
+  <title>Guillaume Bury – Administrateur systèmes et réseaux</title>
+  <meta name="description" content="Portfolio de Guillaume Bury, administrateur systèmes et réseaux à Reims : Windows Server, Active Directory, Microsoft 365, PowerShell.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
@@ -42,10 +42,41 @@
     </button>
   </nav>
 
-  <!-- Bureau vide : les icônes arriveront ici -->
+  <!-- Bureau : les icônes se placent ici, en colonnes -->
   <main class="desktop" id="bureau" aria-label="Bureau">
-    <h1 class="sr-only">Guillaume Bury – Technicien systèmes et réseaux</h1>
+    <h1 class="sr-only">Guillaume Bury – Administrateur systèmes et réseaux</h1>
+
+    <button class="desk-icon" id="icone-cv" type="button">
+      <svg viewBox="0 0 48 56" aria-hidden="true">
+        <path d="M6 4h26l12 12v36H6z" fill="#f2f2f2"/>
+        <path d="M32 4v12h12z" fill="#c9c9c9"/>
+        <rect x="6" y="30" width="38" height="14" fill="#e95420"/>
+        <text x="25" y="41" text-anchor="middle" font-family="Ubuntu, sans-serif" font-size="11" font-weight="700" fill="#fff">PDF</text>
+      </svg>
+      <span>CV.pdf</span>
+    </button>
   </main>
+
+  <!-- Fenêtre du CV -->
+  <section class="window" id="fenetre-cv" role="dialog" aria-label="CV de Guillaume Bury">
+    <header class="titlebar" id="barre-cv">
+      <span class="win-title">CV.pdf</span>
+      <div class="win-buttons">
+        <button type="button" id="cv-reduire" aria-label="Réduire">&#8211;</button>
+        <button type="button" id="cv-agrandir" aria-label="Agrandir ou restaurer">&#9633;</button>
+        <button type="button" id="cv-fermer" class="close" aria-label="Fermer">&#10005;</button>
+      </div>
+    </header>
+    <div class="win-body">
+      <object data="cv.pdf" type="application/pdf">
+        <p class="fallback">Ton navigateur n'affiche pas les PDF ici.
+          <a href="cv.pdf" target="_blank" rel="noopener">Ouvrir le CV dans un nouvel onglet</a></p>
+      </object>
+    </div>
+    <div class="rz rz-e" data-dir="e"></div>
+    <div class="rz rz-s" data-dir="s"></div>
+    <div class="rz rz-se" data-dir="se"></div>
+  </section>
 
   <script src="script.js"></script>
 </body>
