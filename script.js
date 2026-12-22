@@ -27,8 +27,19 @@ function ouvrirFenetre(win) {
   mettreAuPremierPlan(win);
 }
 
+// Boutons et poignées standard : ajoutés automatiquement à une fenêtre qui n'en a pas
+const BOUTONS_FENETRE = '<div class="win-buttons">' +
+  '<button type="button" class="b-reduire" aria-label="Réduire">&#8211;</button>' +
+  '<button type="button" class="b-agrandir" aria-label="Agrandir ou restaurer">&#9633;</button>' +
+  '<button type="button" class="close b-fermer" aria-label="Fermer">&#10005;</button></div>';
+const POIGNEES_FENETRE = '<div class="rz rz-e" data-dir="e"></div><div class="rz rz-s" data-dir="s"></div><div class="rz rz-se" data-dir="se"></div>';
+
 function initFenetre(win, options = {}) {
   const barre = win.querySelector(".titlebar");
+  if (!barre) { console.warn("Fenêtre sans barre de titre (.titlebar) :", win.id); return; }
+  if (!barre.querySelector(".win-buttons")) barre.insertAdjacentHTML("beforeend", BOUTONS_FENETRE);
+  if (!win.querySelector(".rz")) win.insertAdjacentHTML("beforeend", POIGNEES_FENETRE);
+  if (!fenetres.includes(win)) fenetres.push(win);
   const basculerAgrandir = () => win.classList.toggle("maximized");
 
   // Fixe la taille et la position en pixels pour pouvoir les modifier ensuite
@@ -97,10 +108,14 @@ function initFenetre(win, options = {}) {
   });
 }
 
+// Toutes les fenêtres (<section class="window">) reçoivent automatiquement leurs commandes :
+// déplacer, redimensionner, agrandir, réduire et fermer. Une nouvelle fenêtre n'a rien d'autre à faire.
+// data-reduire="garder" : la fenêtre reste active quand on la réduit (c'est le cas de la musique).
+[...fenetres].forEach((w) => initFenetre(w, { reduireSansFermer: w.dataset.reduire === "garder" }));
+
 // ---------- Fenêtre du CV ----------
 const icone = document.getElementById("icone-cv");
 const fenetreCV = document.getElementById("fenetre-cv");
-initFenetre(fenetreCV);
 
 // Icônes du bureau : un clic ou un double-clic ouvre l'application
 const iconesBureau = [...document.querySelectorAll(".desk-icon")];
@@ -118,7 +133,6 @@ document.getElementById("bureau").addEventListener("click", (e) => {
 });
 
 // ---------- Fenêtre Musique (la logique du lecteur est dans musique/lecteur.js) ----------
-initFenetre(document.getElementById("fenetre-musique"), { reduireSansFermer: true });
 
 // ---------- Menu "Afficher les applications" ----------
 const menu = document.getElementById("menu-apps");
@@ -184,10 +198,7 @@ function afficherMessage(texte) {
 // ---------- Lancer une application (menu, dock, fenêtre Fichiers, terminal) ----------
 const fenetreFichiers = document.getElementById("fenetre-fichiers");
 const fenetreTerminal = document.getElementById("fenetre-terminal");
-initFenetre(fenetreFichiers);
-initFenetre(fenetreTerminal);
 const fenetreSnake = document.getElementById("fenetre-snake");
-initFenetre(fenetreSnake);
 
 function lancer(nom) {
   fermerMenu();
