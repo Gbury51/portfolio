@@ -296,3 +296,24 @@ a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
   flex: 1; min-width: 0; padding: 0 0 0 1ch; background: none; border: 0; outline: 0;
   color: inherit; font: inherit; caret-color: #eeeeec;
 }
+
+/* ---------- Icônes du bureau : dossiers ---------- */
+.desk-icon .ic-dossier { width: 60px; height: 56px; }
+
+/* ---------- Snake ---------- */
+.fen-snake {
+  top: 70px; left: 220px; min-width: 260px;
+  width: min(460px, calc(100vw - 110px)); height: min(560px, calc(100vh - 100px));
+}
+.fen-snake:focus { outline: none; }
+.win-body.snake { background: #1d0b17; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.snake-barre { flex: none; display: flex; align-items: center; gap: 16px; font-size: 14px; }
+.snake-barre b { color: var(--orange); }
+.snake-barre button { margin-left: auto; padding: 4px 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); }
+.snake-barre button:hover { background: rgba(255, 255, 255, 0.22); }
+.snake-zone { flex: 1; min-height: 0; display: grid; place-items: center; }
+.snake-zone canvas {
+  max-width: 100%; max-height: 100%; border-radius: 6px; touch-action: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+}
+.snake-aide { flex: none; margin: 0; font-size: 12px; text-align: center; color: rgba(255, 255, 255, 0.6); }
