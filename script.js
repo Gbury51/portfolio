@@ -3,8 +3,9 @@ const horloge = document.getElementById("horloge");
 
 function majHorloge() {
   const now = new Date();
-  const date = now.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
-  const heure = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const zone = window.fuseauHoraire; // choisi dans les paramètres (vide = heure de l'appareil)
+  const date = now.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: zone });
+  const heure = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: zone });
   horloge.textContent = date + "  " + heure;
 }
 majHorloge();
@@ -156,7 +157,7 @@ function filtrer() {
 champ.addEventListener("input", filtrer);
 
 boutonApps.addEventListener("click", basculerMenu);
-document.getElementById("btn-activites").addEventListener("click", basculerMenu);
+document.getElementById("btn-activites").addEventListener("click", () => lancer("parametres"));
 
 // Fermer : touche Échap, ou clic sur le fond du menu
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) fermerMenu(); });
@@ -199,7 +200,14 @@ function lancer(nom) {
       else afficherMessage("Le lecteur n'a pas pu se charger. Vérifie que le dossier « musique » (avec playlist.js et lecteur.js) est bien dans ton dépôt GitHub.");
       break;
     case "fichiers":
-      ouvrirFenetre(fenetreFichiers);
+      ouvrirDossier([]);
+      break;
+    case "projets":
+      ouvrirDossier(["Projets"]);
+      break;
+    case "parametres":
+      if (typeof window.ouvrirParametres === "function") window.ouvrirParametres();
+      else afficherMessage("Les paramètres n'ont pas pu se charger. Vérifie que le fichier parametres.js est bien à la racine de ton dépôt GitHub.");
       break;
     case "terminal":
       ouvrirFenetre(fenetreTerminal);
@@ -228,10 +236,87 @@ document.getElementById("dock-linkedin").addEventListener("click", (e) => {
   }
 });
 
-// Dossiers de la fenêtre Fichiers
-fenetreFichiers.querySelectorAll(".fich").forEach((d) => {
-  d.addEventListener("click", () => lancer(d.dataset.lancer));
-});
+// ---------- Explorateur de fichiers (fenêtre Fichiers) ----------
+// Pour ajouter un dossier : copie une ligne { nom: "...", enfants: [] } dans la liste voulue.
+const ARBORESCENCE = {
+  nom: "Dossier personnel",
+  enfants: [
+    { nom: "CV", action: "cv" },
+    { nom: "Musique", action: "musique" },
+    {
+      nom: "Projets",
+      enfants: [
+        { nom: "Migration SharePoint", enfants: [] },
+        { nom: "Script de création de comptes", enfants: [] },
+        { nom: "Petits scripts", enfants: [] },
+      ],
+    },
+  ],
+};
+const ICONE_DOSSIER = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg>';
+const fichChemin = document.getElementById("fich-chemin");
+const fichGrille = document.getElementById("fich-grille");
+const fichTitre = fenetreFichiers.querySelector(".win-title");
+let cheminCourant = [];
+
+function trouverDossier(chemin) {
+  let noeud = ARBORESCENCE;
+  for (const nom of chemin) {
+    noeud = (noeud.enfants || []).find((e) => e.nom === nom);
+    if (!noeud) return null;
+  }
+  return noeud;
+}
+
+function afficherDossier(chemin) {
+  const dossier = trouverDossier(chemin);
+  cheminCourant = dossier ? chemin : [];
+  const courant = dossier || ARBORESCENCE;
+
+  // Fil d'Ariane cliquable : Dossier personnel › Projets › ...
+  fichChemin.textContent = "";
+  [ARBORESCENCE.nom, ...cheminCourant].forEach((nom, i, tous) => {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.textContent = nom;
+    bouton.addEventListener("click", () => afficherDossier(cheminCourant.slice(0, i)));
+    fichChemin.appendChild(bouton);
+    if (i < tous.length - 1) {
+      const sep = document.createElement("span");
+      sep.textContent = "›";
+      fichChemin.appendChild(sep);
+    }
+  });
+  fichTitre.textContent = cheminCourant.length ? cheminCourant[cheminCourant.length - 1] : "Fichiers";
+
+  // Contenu du dossier
+  fichGrille.textContent = "";
+  const enfants = courant.enfants || [];
+  if (!enfants.length) {
+    const vide = document.createElement("p");
+    vide.className = "fich-vide";
+    vide.textContent = "Ce dossier est vide pour le moment. La présentation arrivera bientôt.";
+    fichGrille.appendChild(vide);
+    return;
+  }
+  enfants.forEach((e) => {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "fich";
+    bouton.innerHTML = ICONE_DOSSIER;
+    const nom = document.createElement("span");
+    nom.textContent = e.nom;
+    bouton.appendChild(nom);
+    // Un dossier s'ouvre dans la même fenêtre ; CV et Musique lancent leur application
+    bouton.addEventListener("click", () => (e.action ? lancer(e.action) : afficherDossier([...cheminCourant, e.nom])));
+    fichGrille.appendChild(bouton);
+  });
+}
+function ouvrirDossier(chemin) {
+  afficherDossier(chemin);
+  ouvrirFenetre(fenetreFichiers);
+}
+afficherDossier([]);
 
 // ---------- Terminal ----------
 const termCorps = document.getElementById("terminal-corps");
@@ -277,7 +362,7 @@ const COMMANDES = {
   whoami() { termEcrire("Guillaume Bury – Administrateur systèmes et réseaux, Reims."); },
   ls() { termEcrire("cv  musique  projets"); },
   pwd() { termEcrire("/home/guillaume"); },
-  date() { termEcrire(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium" })); },
+  date() { termEcrire(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium", timeZone: window.fuseauHoraire })); },
   echo(args) { termEcrire(args.join(" ")); },
   open(args) {
     const cible = (args[0] || "").toLowerCase();
