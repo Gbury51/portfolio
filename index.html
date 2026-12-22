@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -40,7 +40,7 @@
     <button class="dock-item" id="dock-terminal" type="button" title="Terminal">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/></svg>
     </button>
-    <a class="dock-item" id="dock-linkedin" href="https://www.linkedin.com/in/guillaume-bury51/" target="_blank" rel="noopener" title="LinkedIn">
+    <a class="dock-item" id="dock-linkedin" href="https://www.linkedin.com/in/ton-profil/" target="_blank" rel="noopener" title="LinkedIn">
       <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16M8 7.6v.01M12 16v-5.5M12 13a2.6 2.6 0 0 1 5.2 0V16"/></svg>
     </a>
 
@@ -54,7 +54,7 @@
   <main class="desktop" id="bureau" aria-label="Bureau">
     <h1 class="sr-only">Guillaume Bury – Administrateur systèmes et réseaux</h1>
 
-    <button class="desk-icon" id="icone-cv" type="button">
+    <button class="desk-icon" id="icone-cv" type="button" data-lancer="cv">
       <svg viewBox="0 0 48 56" aria-hidden="true">
         <path d="M6 4h26l12 12v36H6z" fill="#f2f2f2"/>
         <path d="M32 4v12h12z" fill="#c9c9c9"/>
@@ -63,6 +63,25 @@
       </svg>
       <span>CV.pdf</span>
     </button>
+
+    <button class="desk-icon" type="button" data-lancer="terminal">
+      <svg viewBox="0 0 48 56" aria-hidden="true">
+        <rect x="4" y="8" width="40" height="40" rx="8" fill="#300a24" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/>
+        <path d="m14 22 8 7-8 7M26 37h9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Terminal</span>
+    </button>
+
+    <button class="desk-icon" type="button" data-lancer="musique">
+      <svg class="ic-dossier" viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg>
+      <span>Musique</span>
+    </button>
+
+    <button class="desk-icon" type="button" data-lancer="projets">
+      <svg class="ic-dossier" viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg>
+      <span>Projets</span>
+    </button>
+
   </main>
 
   <!-- Fenêtre du CV -->
@@ -180,6 +199,30 @@
     <div class="rz rz-se" data-dir="se"></div>
   </section>
 
+  <!-- Fenêtre Snake (lancée par la commande « snake » du terminal) -->
+  <section class="window fen-snake" id="fenetre-snake" role="dialog" aria-label="Snake" tabindex="0">
+    <header class="titlebar">
+      <span class="win-title">Snake</span>
+      <div class="win-buttons">
+        <button type="button" class="b-reduire" aria-label="Réduire">&#8211;</button>
+        <button type="button" class="b-agrandir" aria-label="Agrandir ou restaurer">&#9633;</button>
+        <button type="button" class="close b-fermer" aria-label="Fermer">&#10005;</button>
+      </div>
+    </header>
+    <div class="win-body snake">
+      <div class="snake-barre">
+        <span>Score : <b id="snake-score">0</b></span>
+        <span>Record : <b id="snake-record">0</b></span>
+        <button type="button" id="snake-action">Pause</button>
+      </div>
+      <div class="snake-zone"><canvas id="snake-canvas" width="400" height="400" aria-label="Plateau de jeu Snake"></canvas></div>
+      <p class="snake-aide">Flèches ou Z Q S D pour diriger · Espace : pause · Sur mobile : glisse le doigt</p>
+    </div>
+    <div class="rz rz-e" data-dir="e"></div>
+    <div class="rz rz-s" data-dir="s"></div>
+    <div class="rz rz-se" data-dir="se"></div>
+  </section>
+
   <!-- Menu "Afficher les applications" (comme sous Ubuntu) -->
   <div class="appgrid" id="menu-apps" hidden>
     <div class="search">
@@ -233,8 +276,9 @@
     <p class="aucun" id="aucun-resultat" hidden>Aucun résultat</p>
   </div>
 
-  <script src="script.js?v=4"></script>
-  <script src="musique/playlist.js?v=4"></script>
-  <script src="musique/lecteur.js?v=4"></script>
+  <script src="script.js?v=5"></script>
+  <script src="musique/playlist.js?v=5"></script>
+  <script src="musique/lecteur.js?v=5"></script>
+  <script src="snake.js?v=5"></script>
 </body>
 </html>
