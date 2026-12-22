@@ -8,13 +8,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
   <!-- Barre du haut -->
   <header class="topbar">
-    <button class="activities" id="btn-activites">Activités</button>
+    <button class="activities" id="btn-activites" title="Ouvrir les paramètres">Activités</button>
     <div class="clock" id="horloge" aria-live="off"></div>
     <div class="right">
       <div class="mini" id="mini-lecteur" hidden>
@@ -81,6 +81,16 @@
       <svg class="ic-dossier" viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg>
       <span>Projets</span>
     </button>
+
+    <button class="desk-icon" type="button" data-lancer="parametres">
+      <svg viewBox="0 0 48 56" aria-hidden="true">
+        <rect x="4" y="8" width="40" height="40" rx="8" fill="#6b6b6b"/>
+        <circle cx="24" cy="28" r="6" fill="none" stroke="#fff" stroke-width="3"/>
+        <path d="M24 14v5M24 37v5M10 28h5M33 28h5M14.1 18.1l3.5 3.5M30.4 34.4l3.5 3.5M33.9 18.1l-3.5 3.5M17.6 34.4l-3.5 3.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <span>Paramètres</span>
+    </button>
+
 
   </main>
 
@@ -165,12 +175,8 @@
       </div>
     </header>
     <div class="win-body fichiers">
-      <div class="fich-chemin">Dossier personnel</div>
-      <div class="fich-grille">
-        <button type="button" class="fich" data-lancer="cv"><svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg><span>CV</span></button>
-        <button type="button" class="fich" data-lancer="musique"><svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg><span>Musique</span></button>
-        <button type="button" class="fich" data-lancer="projets"><svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg><span>Projets</span></button>
-      </div>
+      <div class="fich-chemin" id="fich-chemin"></div>
+      <div class="fich-grille" id="fich-grille"></div>
     </div>
     <div class="rz rz-e" data-dir="e"></div>
     <div class="rz rz-s" data-dir="s"></div>
@@ -223,6 +229,50 @@
     <div class="rz rz-se" data-dir="se"></div>
   </section>
 
+  <!-- Fenêtre Paramètres -->
+  <section class="window fen-reglages" id="fenetre-reglages" role="dialog" aria-label="Paramètres">
+    <header class="titlebar">
+      <span class="win-title">Paramètres</span>
+      <div class="win-buttons">
+        <button type="button" class="b-reduire" aria-label="Réduire">&#8211;</button>
+        <button type="button" class="b-agrandir" aria-label="Agrandir ou restaurer">&#9633;</button>
+        <button type="button" class="close b-fermer" aria-label="Fermer">&#10005;</button>
+      </div>
+    </header>
+    <div class="win-body reglages">
+      <div class="reg-grille">
+        <nav class="reg-onglets" aria-label="Catégories">
+          <button type="button" class="reg-onglet" data-panneau="fond" aria-selected="true">Arrière-plan</button>
+          <button type="button" class="reg-onglet" data-panneau="apparence" aria-selected="false">Apparence</button>
+          <button type="button" class="reg-onglet" data-panneau="heure" aria-selected="false">Date et heure</button>
+        </nav>
+        <div class="reg-contenu">
+          <section id="reg-fond">
+            <h2>Arrière-plan</h2>
+            <div class="fonds" id="liste-fonds"></div>
+          </section>
+          <section id="reg-apparence" hidden>
+            <h2>Couleur des barres</h2>
+            <div class="couleurs" id="liste-couleurs"></div>
+            <label class="champ">Couleur personnalisée <input type="color" id="couleur-perso" value="#2c001e"></label>
+            <h2>Police</h2>
+            <select id="choix-police" aria-label="Police"></select>
+            <p class="apercu-police" id="apercu-police">Aa – Portfolio de Guillaume Bury</p>
+          </section>
+          <section id="reg-heure" hidden>
+            <h2>Fuseau horaire</h2>
+            <select id="choix-fuseau" aria-label="Fuseau horaire"></select>
+            <p class="apercu-heure" id="apercu-heure"></p>
+          </section>
+          <button type="button" class="reg-reset" id="reg-reinitialiser">Rétablir les réglages d'origine</button>
+        </div>
+      </div>
+    </div>
+    <div class="rz rz-e" data-dir="e"></div>
+    <div class="rz rz-s" data-dir="s"></div>
+    <div class="rz rz-se" data-dir="se"></div>
+  </section>
+
   <!-- Menu "Afficher les applications" (comme sous Ubuntu) -->
   <div class="appgrid" id="menu-apps" hidden>
     <div class="search">
@@ -242,13 +292,13 @@
         </span>
         <span class="app-name">Musique</span>
       </button>
-      <button class="app" type="button" data-action="bientot">
+      <button class="app" type="button" data-action="projets">
         <span class="app-icon tuile" style="background:#77216f">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         </span>
         <span class="app-name">Projets</span>
       </button>
-      <button class="app" type="button" data-action="bientot">
+      <button class="app" type="button" data-action="parametres">
         <span class="app-icon tuile" style="background:#4e9a06">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
         </span>
@@ -276,9 +326,10 @@
     <p class="aucun" id="aucun-resultat" hidden>Aucun résultat</p>
   </div>
 
-  <script src="script.js?v=5"></script>
-  <script src="musique/playlist.js?v=5"></script>
-  <script src="musique/lecteur.js?v=5"></script>
-  <script src="snake.js?v=5"></script>
+  <script src="script.js?v=6"></script>
+  <script src="musique/playlist.js?v=6"></script>
+  <script src="musique/lecteur.js?v=6"></script>
+  <script src="snake.js?v=6"></script>
+  <script src="parametres.js?v=6"></script>
 </body>
 </html>
