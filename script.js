@@ -101,14 +101,19 @@ const icone = document.getElementById("icone-cv");
 const fenetreCV = document.getElementById("fenetre-cv");
 initFenetre(fenetreCV);
 
-// Un clic ou un double-clic sur l'icône ouvre la fenêtre
+// Icônes du bureau : un clic ou un double-clic ouvre l'application
+const iconesBureau = [...document.querySelectorAll(".desk-icon")];
+function selectionner(ic) { iconesBureau.forEach((i) => i.classList.toggle("selected", i === ic)); }
 function ouvrirCV() {
-  icone.classList.add("selected");
+  selectionner(icone);
   ouvrirFenetre(fenetreCV);
 }
-icone.addEventListener("click", ouvrirCV);
+iconesBureau.forEach((ic) => ic.addEventListener("click", () => {
+  selectionner(ic);
+  lancer(ic.dataset.lancer);
+}));
 document.getElementById("bureau").addEventListener("click", (e) => {
-  if (!icone.contains(e.target)) icone.classList.remove("selected");
+  if (!e.target.closest(".desk-icon")) selectionner(null);
 });
 
 // ---------- Fenêtre Musique (la logique du lecteur est dans musique/lecteur.js) ----------
@@ -180,6 +185,8 @@ const fenetreFichiers = document.getElementById("fenetre-fichiers");
 const fenetreTerminal = document.getElementById("fenetre-terminal");
 initFenetre(fenetreFichiers);
 initFenetre(fenetreTerminal);
+const fenetreSnake = document.getElementById("fenetre-snake");
+initFenetre(fenetreSnake);
 
 function lancer(nom) {
   fermerMenu();
@@ -197,6 +204,12 @@ function lancer(nom) {
     case "terminal":
       ouvrirFenetre(fenetreTerminal);
       termSaisie.focus();
+      break;
+    case "snake":
+      if (typeof window.demarrerSnake === "function") {
+        ouvrirFenetre(fenetreSnake);
+        window.demarrerSnake();
+      } else afficherMessage("Le jeu n'a pas pu se charger. Vérifie que le fichier snake.js est bien à la racine de ton dépôt GitHub.");
       break;
     default:
       afficherMessage("Cette application arrive bientôt.");
@@ -256,6 +269,7 @@ const COMMANDES = {
       "  date          afficher la date et l'heure",
       "  echo <texte>  répéter un texte",
       "  open <nom>    ouvrir cv, musique, fichiers ou projets",
+      "  snake         lancer le jeu Snake",
       "  clear         effacer l'écran",
       "  exit          fermer le terminal",
     ].forEach(termEcrire);
@@ -270,6 +284,7 @@ const COMMANDES = {
     if (["cv", "musique", "fichiers", "projets"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
     else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, fichiers, projets)");
   },
+  snake() { termEcrire("Lancement de Snake…"); lancer("snake"); },
   clear() { termSortie.textContent = ""; },
   exit() { fenetreTerminal.classList.remove("open"); },
 };
