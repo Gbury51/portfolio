@@ -60,7 +60,11 @@
     if (brut && typeof brut === "object") r = Object.assign({}, DEFAUTS, brut);
   } catch (e) { /* stockage indisponible : réglages d'origine */ }
   // On vérifie les valeurs lues, au cas où elles auraient été modifiées
-  if (!Number.isInteger(r.fond) || r.fond < 0 || r.fond >= FONDS.length) r.fond = 0;
+  // r.fond : numéro d'un dégradé, ou "img:nom-du-fichier.jpg" pour une image du dossier fonds/
+  const fondValide = Number.isInteger(r.fond)
+    ? r.fond >= 0 && r.fond < FONDS.length
+    : typeof r.fond === "string" && /^img:[^\/\\"']{1,120}$/.test(r.fond);
+  if (!fondValide) r.fond = 0;
   if (!Number.isInteger(r.police) || r.police < 0 || r.police >= POLICES.length) r.police = 0;
   if (r.couleur !== null && !/^#[0-9a-f]{6}$/i.test(String(r.couleur))) r.couleur = null;
   if (r.fuseau !== "auto" && !FUSEAUX.some((f) => f.id === r.fuseau)) r.fuseau = "auto";
@@ -70,8 +74,17 @@
   }
 
   // ---------- Application des réglages ----------
+  function cheminImage(fichier) { return "fonds/" + encodeURI(fichier); }
   function appliquerFond() {
-    document.body.style.background = FONDS[r.fond].css || "";
+    if (typeof r.fond === "string") {
+      document.body.style.background = 'url("' + cheminImage(r.fond.slice(4)) + '") center / cover no-repeat, #1d0b17';
+      // Si l'image a disparu du dépôt, on revient au fond d'origine
+      const test = new Image();
+      test.onerror = () => { r.fond = 0; document.body.style.background = ""; majSelection(); };
+      test.src = cheminImage(r.fond.slice(4));
+    } else {
+      document.body.style.background = FONDS[r.fond].css || "";
+    }
   }
   function appliquerCouleur() {
     if (!r.couleur) {
@@ -125,9 +138,38 @@
     b.innerHTML = '<span class="fond-vignette"></span><span></span>';
     b.children[0].style.background = f.css || "radial-gradient(ellipse at 20% 15%, rgba(233, 84, 32, 0.35), transparent 55%), radial-gradient(ellipse at 85% 90%, rgba(119, 33, 111, 0.55), transparent 55%), linear-gradient(160deg, #5e2750, #2c001e 70%)";
     b.children[1].textContent = f.nom;
+    b.cle = i;
     b.addEventListener("click", () => { r.fond = i; appliquerFond(); sauver(); majSelection(); });
     listeFonds.appendChild(b);
   });
+
+  // Fonds d'écran personnels (dossier fonds/) : ajoutés à la première ouverture des Paramètres.
+  // On n'affiche que les images qui existent vraiment.
+  let imagesAjoutees = false;
+  function ajouterFondsImages() {
+    if (imagesAjoutees) return;
+    imagesAjoutees = true;
+    const liste = typeof FONDS_IMAGES !== "undefined" ? FONDS_IMAGES : [];
+    Promise.all(liste.filter((f) => f && f.fichier).map((f) => new Promise((resolve) => {
+      const test = new Image();
+      test.onload = () => resolve(f);
+      test.onerror = () => { console.warn("Fond d'écran introuvable :", f.fichier); resolve(null); };
+      test.src = cheminImage(f.fichier);
+    }))).then((trouvees) => {
+      trouvees.filter(Boolean).forEach((f) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "fond";
+        b.innerHTML = '<span class="fond-vignette"></span><span></span>';
+        b.children[0].style.background = 'url("' + cheminImage(f.fichier) + '") center / cover no-repeat';
+        b.children[1].textContent = f.nom || f.fichier;
+        b.cle = "img:" + f.fichier;
+        b.addEventListener("click", () => { r.fond = b.cle; appliquerFond(); sauver(); majSelection(); });
+        listeFonds.appendChild(b);
+      });
+      majSelection();
+    });
+  }
   COULEURS.forEach((c) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -146,7 +188,7 @@
 
   // Marque les choix actuels dans la fenêtre
   function majSelection() {
-    [...listeFonds.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === r.fond)));
+    [...listeFonds.children].forEach((b) => b.setAttribute("aria-pressed", String(b.cle === r.fond)));
     [...listeCouleurs.children].forEach((b, i) => b.setAttribute("aria-pressed", String(COULEURS[i].hex === r.couleur)));
     if (r.couleur) couleurPerso.value = r.couleur;
     choixPolice.value = r.police;
@@ -182,5 +224,5 @@
   appliquerTout();
   majSelection();
 
-  window.ouvrirParametres = function () { ouvrirFenetre(win); };
+  window.ouvrirParametres = function () { ajouterFondsImages(); ouvrirFenetre(win); };
 })();
