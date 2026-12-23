@@ -388,21 +388,21 @@ const COMMANDES = {
       "  pwd           afficher le dossier courant",
       "  date          afficher la date et l'heure",
       "  echo <texte>  répéter un texte",
-      "  open <nom>    ouvrir cv, musique, fichiers ou projets",
+      "  open <nom>    ouvrir cv, musique, fichiers, paramètres ou projets",
       "  snake         lancer le jeu Snake",
       "  clear         effacer l'écran",
       "  exit          fermer le terminal",
     ].forEach(termEcrire);
   },
-  whoami() { termEcrire("Guillaume Bury – Administrateur systèmes et réseaux, Reims."); },
+  whoami() { termEcrire("Guillaume Bury – Administrateur systèmes et réseaux, Reims. Auteur du site et disponible sur https://www.linkedin.com/in/guillaume-bury51/"); },
   ls() { termEcrire("cv  musique  projets"); },
   pwd() { termEcrire("/home/guillaume"); },
   date() { termEcrire(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium", timeZone: window.fuseauHoraire })); },
   echo(args) { termEcrire(args.join(" ")); },
   open(args) {
     const cible = (args[0] || "").toLowerCase();
-    if (["cv", "musique", "fichiers", "projets"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
-    else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, fichiers, projets)");
+    if (["cv", "musique", "fichiers","Paramètres", "projets"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
+    else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, fichiers, paramètres, projets)");
   },
   snake() { termEcrire("Lancement de Snake…"); lancer("snake"); },
   clear() { termSortie.textContent = ""; },
