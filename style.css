@@ -367,3 +367,9 @@ a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
   .reg-grille { flex-direction: row; }
   .reg-onglets { flex-direction: column; width: 180px; padding: 12px 8px; overflow: visible; }
 }
+
+/* ---------- Fenêtre PDF ---------- */
+.fen-pdf {
+  top: 70px; left: 170px; min-width: 300px;
+  width: min(760px, calc(100vw - 110px)); height: min(540px, calc(100vh - 100px));
+}
