@@ -1,375 +1,444 @@
-:root {
-  --aubergine: #2c001e;
-  --violet: #5e2750;
-  --orange: #e95420;
-  --barre: #1a1a1a;
-  --dock: rgba(40, 20, 35, 0.72);
-  --texte: #f2f2f2;
-  --texte-barre: #f2f2f2;
+// ---------- Horloge de la barre du haut (ex. : lun. 21 déc.  14:32) ----------
+const horloge = document.getElementById("horloge");
+
+function majHorloge() {
+  const now = new Date();
+  const zone = window.fuseauHoraire; // choisi dans les paramètres (vide = heure de l'appareil)
+  const date = now.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short", timeZone: zone });
+  const heure = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: zone });
+  horloge.textContent = date + "  " + heure;
 }
-* { box-sizing: border-box; }
-html, body { height: 100%; margin: 0; }
-body {
-  font-family: var(--police, "Ubuntu"), system-ui, sans-serif;
-  color: var(--texte);
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 20% 15%, rgba(233, 84, 32, 0.35), transparent 55%),
-    radial-gradient(ellipse at 85% 90%, rgba(119, 33, 111, 0.55), transparent 55%),
-    linear-gradient(160deg, var(--violet), var(--aubergine) 70%);
-}
-button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
-button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-.sr-only {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap;
+majHorloge();
+setInterval(majHorloge, 15000);
+
+// ---------- Fenêtres : déplacer, redimensionner, agrandir, réduire, fermer ----------
+const MIN_L = 280, MIN_H = 200, HAUT = 30, DOCK = 68;
+const fenetres = [...document.querySelectorAll(".window")];
+
+function mettreAuPremierPlan(win) {
+  fenetres.forEach((w) => (w.style.zIndex = 8));
+  win.style.zIndex = 9;
 }
 
-/* Barre du haut */
-.topbar {
-  position: fixed; inset: 0 0 auto 0; height: 30px; z-index: 10;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-  background: var(--barre); color: var(--texte-barre); font-size: 14px; font-weight: 500;
-}
-.activities { justify-self: start; height: 100%; padding: 0 14px; border-radius: 0 0 8px 0; }
-.activities:hover { background: rgba(255, 255, 255, 0.12); }
-.clock { text-align: center; padding: 0 12px; }
-.tray { justify-self: end; display: flex; gap: 10px; padding: 0 14px; }
-.tray svg { width: 16px; height: 16px; fill: none; stroke: var(--texte-barre); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-
-/* Dock */
-.dock {
-  position: fixed; top: 30px; bottom: 0; left: 0; width: 68px; z-index: 5;
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 12px 0; background: var(--dock); backdrop-filter: blur(8px);
-}
-.dock-item {
-  width: 48px; height: 48px; border-radius: 10px;
-  display: grid; place-items: center;
-}
-.dock-item:hover { background: rgba(255, 255, 255, 0.16); }
-.dock-item svg { width: 28px; height: 28px; fill: none; stroke: var(--texte-barre); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.dock-item.apps { margin-top: auto; }
-.dock-item.apps svg { fill: var(--texte-barre); stroke: none; }
-
-/* Bureau */
-.desktop {
-  position: fixed; inset: 30px 0 0 68px;
-  padding: 16px;
-  display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 96px);
-  grid-auto-columns: 96px; gap: 8px; align-content: start;
+// Ouvre une fenêtre (ou la ramène si elle était réduite)
+function ouvrirFenetre(win) {
+  win.classList.add("open");
+  win.classList.remove("reduite");
+  mettreAuPremierPlan(win);
 }
 
-@media (max-width: 600px) {
-  .dock { width: 56px; }
-  .dock-item { width: 42px; height: 42px; }
-  .desktop { left: 56px; }
+// Boutons et poignées standard : ajoutés automatiquement à une fenêtre qui n'en a pas
+const BOUTONS_FENETRE = '<div class="win-buttons">' +
+  '<button type="button" class="b-reduire" aria-label="Réduire">&#8211;</button>' +
+  '<button type="button" class="b-agrandir" aria-label="Agrandir ou restaurer">&#9633;</button>' +
+  '<button type="button" class="close b-fermer" aria-label="Fermer">&#10005;</button></div>';
+const POIGNEES_FENETRE = '<div class="rz rz-e" data-dir="e"></div><div class="rz rz-s" data-dir="s"></div><div class="rz rz-se" data-dir="se"></div>';
+
+function initFenetre(win, options = {}) {
+  const barre = win.querySelector(".titlebar");
+  if (!barre) { console.warn("Fenêtre sans barre de titre (.titlebar) :", win.id); return; }
+  if (!barre.querySelector(".win-buttons")) barre.insertAdjacentHTML("beforeend", BOUTONS_FENETRE);
+  if (!win.querySelector(".rz")) win.insertAdjacentHTML("beforeend", POIGNEES_FENETRE);
+  if (!fenetres.includes(win)) fenetres.push(win);
+  const basculerAgrandir = () => win.classList.toggle("maximized");
+
+  // Fixe la taille et la position en pixels pour pouvoir les modifier ensuite
+  function figer() {
+    const r = win.getBoundingClientRect();
+    Object.assign(win.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+  }
+
+  win.addEventListener("pointerdown", () => mettreAuPremierPlan(win));
+
+  win.querySelector(".b-reduire").addEventListener("click", () => {
+    // reduireSansFermer : la fenêtre reste active en arrière-plan (ex. : la musique continue)
+    if (options.reduireSansFermer) win.classList.add("reduite");
+    else win.classList.remove("open");
+  });
+  win.querySelector(".b-agrandir").addEventListener("click", basculerAgrandir);
+  win.querySelector(".b-fermer").addEventListener("click", () => win.classList.remove("open"));
+  barre.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) basculerAgrandir(); });
+
+  // Déplacer la fenêtre en tirant la barre de titre
+  barre.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button") || win.classList.contains("maximized")) return;
+    figer();
+    const dx = e.clientX - win.offsetLeft, dy = e.clientY - win.offsetTop;
+    barre.setPointerCapture(e.pointerId);
+    win.classList.add("dragging");
+    const bouger = (ev) => {
+      win.style.left = Math.min(Math.max(ev.clientX - dx, DOCK), window.innerWidth - 80) + "px";
+      win.style.top = Math.min(Math.max(ev.clientY - dy, HAUT), window.innerHeight - 40) + "px";
+    };
+    const fin = () => {
+      win.classList.remove("dragging");
+      barre.removeEventListener("pointermove", bouger);
+      barre.removeEventListener("pointerup", fin);
+    };
+    barre.addEventListener("pointermove", bouger);
+    barre.addEventListener("pointerup", fin);
+  });
+
+  // Redimensionner à la souris : bord droit, bord bas, coin bas-droit
+  win.querySelectorAll(".rz").forEach((poignee) => {
+    poignee.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      figer();
+      const dir = poignee.dataset.dir;
+      const x0 = e.clientX, y0 = e.clientY;
+      const l0 = win.offsetWidth, h0 = win.offsetHeight;
+      poignee.setPointerCapture(e.pointerId);
+      win.classList.add("dragging");
+      const bouger = (ev) => {
+        if (dir.includes("e")) {
+          win.style.width = Math.min(Math.max(l0 + ev.clientX - x0, MIN_L), window.innerWidth - win.offsetLeft) + "px";
+        }
+        if (dir.includes("s")) {
+          win.style.height = Math.min(Math.max(h0 + ev.clientY - y0, MIN_H), window.innerHeight - win.offsetTop) + "px";
+        }
+      };
+      const fin = () => {
+        win.classList.remove("dragging");
+        poignee.removeEventListener("pointermove", bouger);
+        poignee.removeEventListener("pointerup", fin);
+      };
+      poignee.addEventListener("pointermove", bouger);
+      poignee.addEventListener("pointerup", fin);
+    });
+  });
 }
 
-/* Icônes du bureau */
-.desk-icon {
-  width: 88px; padding: 6px 4px; border-radius: 6px;
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  font-size: 13px; text-align: center; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
-}
-.desk-icon svg { width: 48px; height: 56px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)); }
-.desk-icon:hover { background: rgba(255, 255, 255, 0.1); }
-.desk-icon.selected { background: rgba(233, 84, 32, 0.35); }
+// Toutes les fenêtres (<section class="window">) reçoivent automatiquement leurs commandes :
+// déplacer, redimensionner, agrandir, réduire et fermer. Une nouvelle fenêtre n'a rien d'autre à faire.
+// data-reduire="garder" : la fenêtre reste active quand on la réduit (c'est le cas de la musique).
+[...fenetres].forEach((w) => initFenetre(w, { reduireSansFermer: w.dataset.reduire === "garder" }));
 
-/* Fenêtre */
-.window {
-  position: fixed; z-index: 8; display: none; flex-direction: column;
-  top: 70px; left: 100px;
-  width: min(760px, calc(100vw - 110px)); height: min(520px, calc(100vh - 100px));
-  min-width: 280px; min-height: 200px;
-  background: #3a3a3a; border-radius: 10px 10px 0 0; overflow: hidden;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.55);
-}
-.window.open { display: flex; }
-.window.maximized {
-  top: 30px !important; left: 68px !important;
-  width: calc(100vw - 68px) !important; height: calc(100vh - 30px) !important;
-  border-radius: 0;
-}
-.titlebar {
-  flex: none; height: 38px; padding: 0 8px 0 14px;
-  display: flex; align-items: center; justify-content: space-between;
-  background: #2b2b2b; font-weight: 500; font-size: 14px;
-  cursor: grab; user-select: none; touch-action: none;
-}
-.win-buttons { display: flex; gap: 8px; }
-.win-buttons button {
-  width: 24px; height: 24px; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12); font-size: 12px; line-height: 1;
-}
-.win-buttons button:hover { background: rgba(255, 255, 255, 0.25); }
-.win-buttons .close:hover { background: var(--orange); }
-.win-body { flex: 1; min-height: 0; background: #525659; }
-.win-body object { width: 100%; height: 100%; display: block; border: 0; }
-.fallback { padding: 1.5rem; }
-.fallback a { color: #fff; }
-.window.dragging .win-body { pointer-events: none; }
+// ---------- Fenêtre du CV ----------
+const icone = document.getElementById("icone-cv");
+const fenetreCV = document.getElementById("fenetre-cv");
 
-/* Poignées de redimensionnement */
-.rz { position: absolute; z-index: 3; touch-action: none; }
-.rz-e  { top: 38px; right: 0; bottom: 14px; width: 6px; cursor: ew-resize; }
-.rz-s  { left: 0; right: 14px; bottom: 0; height: 6px; cursor: ns-resize; }
-.rz-se { right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; }
-.window.maximized .rz { display: none; }
+// Icônes du bureau : un clic ou un double-clic ouvre l'application
+const iconesBureau = [...document.querySelectorAll(".desk-icon")];
+function selectionner(ic) { iconesBureau.forEach((i) => i.classList.toggle("selected", i === ic)); }
+function ouvrirCV() {
+  selectionner(icone);
+  ouvrirFenetre(fenetreCV);
+}
+iconesBureau.forEach((ic) => ic.addEventListener("click", () => {
+  selectionner(ic);
+  lancer(ic.dataset.lancer);
+}));
+document.getElementById("bureau").addEventListener("click", (e) => {
+  if (!e.target.closest(".desk-icon")) selectionner(null);
+});
 
-/* Menu "Afficher les applications" */
-.appgrid {
-  position: fixed; inset: 30px 0 0 68px; z-index: 6;
-  display: flex; flex-direction: column; align-items: center;
-  padding: 36px 24px 24px; overflow-y: auto;
-  background: rgba(24, 6, 18, 0.84); backdrop-filter: blur(14px);
-  animation: apparition 0.15s ease-out;
-}
-.appgrid[hidden] { display: none; }
-@keyframes apparition { from { opacity: 0; } to { opacity: 1; } }
+// ---------- Fenêtre Musique (la logique du lecteur est dans musique/lecteur.js) ----------
 
-.search {
-  width: min(420px, 100%); height: 40px; padding: 0 14px; margin-bottom: 44px;
-  display: flex; align-items: center; gap: 10px;
-  background: rgba(255, 255, 255, 0.12); border: 2px solid transparent; border-radius: 999px;
-}
-.search:focus-within { border-color: var(--orange); }
-.search svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--texte); stroke-width: 2; stroke-linecap: round; opacity: 0.8; }
-.search input {
-  flex: 1; min-width: 0; background: none; border: 0; outline: 0;
-  color: var(--texte); font: inherit; font-size: 15px;
-}
-.search input::placeholder { color: rgba(255, 255, 255, 0.55); }
+// ---------- Menu "Afficher les applications" ----------
+const menu = document.getElementById("menu-apps");
+const boutonApps = document.getElementById("btn-apps");
+const champ = document.getElementById("recherche-apps");
+const apps = [...document.querySelectorAll("#liste-apps .app")];
+const aucun = document.getElementById("aucun-resultat");
 
-.apps {
-  width: min(760px, 100%);
-  display: grid; grid-template-columns: repeat(auto-fill, 128px);
-  justify-content: center; gap: 20px 16px;
+function ouvrirMenu() {
+  menu.hidden = false;
+  boutonApps.classList.add("active");
+  boutonApps.setAttribute("aria-expanded", "true");
+  champ.value = "";
+  filtrer();
+  champ.focus();
 }
-.app {
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
-  padding: 14px 6px; border-radius: 12px; font-size: 14px; text-align: center;
+function fermerMenu() {
+  menu.hidden = true;
+  boutonApps.classList.remove("active");
+  boutonApps.setAttribute("aria-expanded", "false");
 }
-.app:hover { background: rgba(255, 255, 255, 0.1); }
-.app[hidden] { display: none; }
-.app-icon { width: 64px; height: 64px; display: grid; place-items: center; }
-.app-icon svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)); }
-.app-icon.tuile { border-radius: 14px; }
-.app-icon.tuile svg {
-  width: 34px; height: 34px; filter: none;
-  fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-}
-.aucun { margin-top: 3rem; color: rgba(255, 255, 255, 0.6); }
-.dock-item.active { background: rgba(255, 255, 255, 0.2); }
+function basculerMenu() { menu.hidden ? ouvrirMenu() : fermerMenu(); }
 
-@media (max-width: 600px) { .appgrid { left: 56px; padding-top: 24px; } .apps { grid-template-columns: repeat(auto-fill, 96px); gap: 12px 8px; } }
-@media (prefers-reduced-motion: reduce) { .appgrid { animation: none; } }
-
-/* ---------- Fenêtre réduite : cachée mais toujours active (la musique continue) ---------- */
-[hidden] { display: none !important; }
-.window.reduite { visibility: hidden; pointer-events: none; }
-
-/* ---------- Mini lecteur dans la barre du haut ---------- */
-.right { justify-self: end; height: 100%; display: flex; align-items: center; }
-.mini {
-  height: 22px; margin-right: 6px; padding: 0 4px;
-  display: flex; align-items: center; gap: 2px;
-  background: rgba(255, 255, 255, 0.1); border-radius: 999px;
+// Recherche : ignore les accents et les majuscules
+const simplifier = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function filtrer() {
+  const terme = simplifier(champ.value.trim());
+  let visibles = 0;
+  apps.forEach((a) => {
+    const ok = simplifier(a.textContent).includes(terme);
+    a.hidden = !ok;
+    if (ok) visibles++;
+  });
+  aucun.hidden = visibles > 0;
 }
-.mini button { height: 22px; min-width: 22px; border-radius: 999px; display: grid; place-items: center; }
-.mini button:hover { background: rgba(255, 255, 255, 0.2); }
-.mini svg { width: 12px; height: 12px; fill: var(--texte-barre); }
-.mini .mini-titre {
-  max-width: 170px; padding: 0 8px; font-size: 12px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-@media (max-width: 600px) { .mini .mini-titre { display: none; } }
+champ.addEventListener("input", filtrer);
 
-/* ---------- Lecteur de musique ---------- */
-.fen-musique {
-  top: 90px; left: 140px;
-  width: min(820px, calc(100vw - 110px)); height: min(500px, calc(100vh - 100px));
-  min-width: 300px;
-}
-.win-body.player { background: #1d0b17; container-type: inline-size; }
-.lect-grille { height: 100%; display: flex; flex-direction: column; overflow-y: auto; }
-.lect-principal { flex: none; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+boutonApps.addEventListener("click", basculerMenu);
+document.getElementById("btn-activites").addEventListener("click", () => lancer("parametres"));
 
-.pochette {
-  position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 170px;
-  border-radius: 10px; overflow: hidden;
-  background: linear-gradient(135deg, var(--violet), var(--orange));
-}
-.pochette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.pochette-demo { position: absolute; inset: 0; display: grid; place-items: center; }
-.pochette-demo svg {
-  width: 72px; height: 72px; fill: none; stroke: rgba(255, 255, 255, 0.9);
-  stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+// Fermer : touche Échap, ou clic sur le fond du menu
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) fermerMenu(); });
+menu.addEventListener("click", (e) => {
+  if (!e.target.closest(".app, .search")) fermerMenu();
+});
+
+// Lancer une application depuis la grille
+apps.forEach((a) => a.addEventListener("click", () => lancer(a.dataset.action)));
+
+// ---------- Petit message temporaire en bas du bureau ----------
+function afficherMessage(texte) {
+  const ancien = document.querySelector(".toast");
+  if (ancien) ancien.remove();
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "status");
+  toast.textContent = texte;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 6000);
 }
 
-.infos .titre { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
-.infos .sous { min-height: 1.3em; font-size: 13px; color: rgba(255, 255, 255, 0.65); }
 
-.progression { display: flex; align-items: center; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; }
-.progression input, .volume input { accent-color: var(--orange); }
-.progression input { flex: 1; min-width: 0; }
+// ---------- Lancer une application (menu, dock, fenêtre Fichiers, terminal) ----------
+const fenetreFichiers = document.getElementById("fenetre-fichiers");
+const fenetreTerminal = document.getElementById("fenetre-terminal");
+const fenetreSnake = document.getElementById("fenetre-snake");
 
-.commandes { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 14px; }
-.commandes > button {
-  width: 40px; height: 40px; border-radius: 50%;
-  display: grid; place-items: center; background: rgba(255, 255, 255, 0.1);
-}
-.commandes > button:hover { background: rgba(255, 255, 255, 0.2); }
-.commandes > button.principal { width: 52px; height: 52px; background: var(--orange); }
-.commandes > button svg { width: 20px; height: 20px; fill: #fff; }
-.volume { display: flex; align-items: center; gap: 6px; }
-.volume svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.volume input { width: 90px; }
-.mention { margin: 0; font-size: 12px; color: rgba(255, 255, 255, 0.55); }
-
-.pistes { flex: 1 1 auto; min-height: 120px; margin: 0; padding: 0 8px 12px; list-style: none; }
-.pistes button {
-  width: 100%; padding: 9px 10px; border-radius: 6px;
-  display: flex; gap: 12px; font-size: 14px; text-align: left;
-}
-.pistes button:hover { background: rgba(255, 255, 255, 0.08); }
-.pistes button[aria-current="true"] { background: rgba(233, 84, 32, 0.3); font-weight: 500; }
-.pistes .num { flex: none; width: 1.6em; text-align: right; color: rgba(255, 255, 255, 0.5); }
-.pistes .nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* Fenêtre large : le lecteur à gauche, la liste des morceaux à droite */
-@container (min-width: 640px) {
-  .lect-grille { flex-direction: row; overflow: hidden; }
-  .lect-principal { flex: 0 0 52%; overflow-y: auto; }
-  .pistes { overflow-y: auto; padding-top: 16px; }
-}
-
-/* ---------- Message temporaire ---------- */
-.toast {
-  position: fixed; z-index: 20; bottom: 24px; left: calc(50% + 34px); transform: translateX(-50%);
-  max-width: min(520px, 90vw); padding: 12px 18px; border-radius: 10px;
-  background: #2b2b2b; border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); font-size: 14px; text-align: center;
-}
-
-/* ---------- Dock : lien LinkedIn ---------- */
-a.dock-item { text-decoration: none; }
-a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
-
-/* ---------- Lecteur : artiste et lien Deezer ---------- */
-.infos .artiste { font-size: 14px; color: rgba(255, 255, 255, 0.85); }
-.lien-deezer { font-size: 12px; color: #fff; }
-
-/* ---------- Fenêtre Fichiers ---------- */
-.fen-fichiers {
-  top: 80px; left: 150px;
-  width: min(640px, calc(100vw - 110px)); height: min(420px, calc(100vh - 100px));
-}
-.win-body.fichiers { background: #2b2b2b; display: flex; flex-direction: column; }
-.fich-chemin {
-  flex: none; padding: 8px 16px; font-size: 13px;
-  background: #333; color: rgba(255, 255, 255, 0.8); border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-.fich-grille {
-  flex: 1; overflow: auto; padding: 16px;
-  display: grid; grid-template-columns: repeat(auto-fill, 110px); grid-auto-rows: min-content;
-  gap: 12px; align-content: start;
-}
-.fich { padding: 10px 4px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 13px; }
-.fich:hover { background: rgba(255, 255, 255, 0.08); }
-.fich svg { width: 64px; height: 52px; }
-
-/* ---------- Fenêtre Terminal ---------- */
-.fen-terminal {
-  top: 110px; left: 190px;
-  width: min(700px, calc(100vw - 110px)); height: min(420px, calc(100vh - 100px));
-}
-.win-body.terminal-corps {
-  background: #300a24; padding: 10px 12px; overflow-y: auto; cursor: text;
-  font-family: "Ubuntu Mono", ui-monospace, monospace; font-size: 15px; line-height: 1.35; color: #eeeeec;
-}
-#terminal-sortie div { min-height: 1.35em; white-space: pre-wrap; overflow-wrap: anywhere; }
-.invite { color: #8ae234; font-weight: 700; }
-.chemin { color: #729fcf; font-weight: 700; }
-.terminal-ligne { display: flex; align-items: baseline; }
-.terminal-ligne > span { flex: none; }
-.terminal-ligne input {
-  flex: 1; min-width: 0; padding: 0 0 0 1ch; background: none; border: 0; outline: 0;
-  color: inherit; font: inherit; caret-color: #eeeeec;
+function lancer(nom) {
+  fermerMenu();
+  // « commande:argument » : la commande est avant les deux-points, l'argument après
+  const sep = nom.indexOf(":");
+  const arg = sep < 0 ? "" : nom.slice(sep + 1);
+  if (sep >= 0) nom = nom.slice(0, sep);
+  switch (nom) {
+    case "cv":
+      ouvrirCV();
+      break;
+    case "musique":
+      if (typeof window.ouvrirMusique === "function") window.ouvrirMusique();
+      else afficherMessage("Le lecteur n'a pas pu se charger. Vérifie que le dossier « musique » (avec playlist.js et lecteur.js) est bien dans ton dépôt GitHub.");
+      break;
+    case "fichiers":
+      ouvrirDossier([]);
+      break;
+    case "projets":
+      ouvrirDossier(["Projets"]);
+      break;
+    case "parametres":
+      if (typeof window.ouvrirParametres === "function") window.ouvrirParametres();
+      else afficherMessage("Les paramètres n'ont pas pu se charger. Vérifie que le fichier parametres.js est bien à la racine de ton dépôt GitHub.");
+      break;
+    case "terminal":
+      ouvrirFenetre(fenetreTerminal);
+      termSaisie.focus();
+      break;
+    case "snake":
+      if (typeof window.demarrerSnake === "function") {
+        ouvrirFenetre(fenetreSnake);
+        window.demarrerSnake();
+      } else afficherMessage("Le jeu n'a pas pu se charger. Vérifie que le fichier snake.js est bien à la racine de ton dépôt GitHub.");
+      break;
+    default:
+      afficherMessage("Cette application arrive bientôt.");
+  }
 }
 
-/* ---------- Icônes du bureau : dossiers ---------- */
-.desk-icon .ic-dossier { width: 60px; height: 56px; }
+// Dock à gauche
+document.getElementById("dock-fichiers").addEventListener("click", () => lancer("fichiers"));
+document.getElementById("dock-terminal").addEventListener("click", () => lancer("terminal"));
 
-/* ---------- Snake ---------- */
-.fen-snake {
-  top: 70px; left: 220px; min-width: 260px;
-  width: min(460px, calc(100vw - 110px)); height: min(560px, calc(100vh - 100px));
-}
-.fen-snake:focus { outline: none; }
-.win-body.snake { background: #1d0b17; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-.snake-barre { flex: none; display: flex; align-items: center; gap: 16px; font-size: 14px; }
-.snake-barre b { color: var(--orange); }
-.snake-barre button { margin-left: auto; padding: 4px 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); }
-.snake-barre button:hover { background: rgba(255, 255, 255, 0.22); }
-.snake-zone { flex: 1; min-height: 0; display: grid; place-items: center; }
-.snake-zone canvas {
-  max-width: 100%; max-height: 100%; border-radius: 6px; touch-action: none;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
-}
-.snake-aide { flex: none; margin: 0; font-size: 12px; text-align: center; color: rgba(255, 255, 255, 0.6); }
+// Lien LinkedIn : on prévient si l'adresse d'exemple n'a pas encore été remplacée
+document.getElementById("dock-linkedin").addEventListener("click", (e) => {
+  if (e.currentTarget.getAttribute("href").toLowerCase().includes("ton-profil")) {
+    e.preventDefault();
+    afficherMessage("Remplace l'adresse LinkedIn d'exemple dans index.html (cherche « ton-profil »).");
+  }
+});
 
-/* ---------- Explorateur de fichiers : fil d'Ariane et dossier vide ---------- */
-.fich-chemin { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px 10px; }
-.fich-chemin button { padding: 3px 8px; border-radius: 6px; }
-.fich-chemin button:hover { background: rgba(255, 255, 255, 0.12); }
-.fich-chemin button:last-of-type { font-weight: 700; color: #fff; }
-.fich-chemin span { opacity: 0.5; }
-.fich-vide { grid-column: 1 / -1; margin: 24px 0; text-align: center; color: rgba(255, 255, 255, 0.6); }
-
-/* ---------- Fenêtre Paramètres ---------- */
-.fen-reglages {
-  top: 80px; left: 160px; min-width: 300px;
-  width: min(700px, calc(100vw - 110px)); height: min(470px, calc(100vh - 100px));
-}
-.win-body.reglages { background: #2b2b2b; container-type: inline-size; }
-.reg-grille { height: 100%; display: flex; flex-direction: column; }
-.reg-onglets { flex: none; display: flex; gap: 4px; padding: 8px; background: #333; overflow-x: auto; }
-.reg-onglet { padding: 8px 14px; border-radius: 8px; font-size: 14px; text-align: left; white-space: nowrap; }
-.reg-onglet:hover { background: rgba(255, 255, 255, 0.08); }
-.reg-onglet[aria-selected="true"] { background: var(--orange); }
-.reg-contenu { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 20px; }
-.reg-contenu h2 { margin: 0 0 12px; font-size: 15px; }
-.reg-contenu section > h2:not(:first-child) { margin-top: 26px; }
-
-.fonds { display: grid; grid-template-columns: repeat(auto-fill, 130px); gap: 14px; }
-.fond { padding: 6px; display: flex; flex-direction: column; gap: 6px; border: 2px solid transparent; border-radius: 10px; font-size: 13px; text-align: center; }
-.fond:hover { background: rgba(255, 255, 255, 0.06); }
-.fond[aria-pressed="true"] { border-color: var(--orange); }
-.fond-vignette { height: 74px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
-
-.couleurs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
-.pastille { width: 36px; height: 36px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.3); }
-.pastille[aria-pressed="true"] { outline: 3px solid var(--orange); outline-offset: 2px; }
-.champ { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-.champ input { width: 44px; height: 30px; padding: 0; border: 0; background: none; cursor: pointer; }
-
-.reg-contenu select {
-  width: min(340px, 100%); padding: 8px 10px; border-radius: 8px;
-  background: #3a3a3a; color: #fff; border: 1px solid rgba(255, 255, 255, 0.2); font: inherit;
-}
-.apercu-police { margin: 14px 0 0; font-size: 18px; }
-.apercu-heure { margin: 14px 0 0; font-size: 15px; color: rgba(255, 255, 255, 0.85); }
-.reg-reset { margin-top: 28px; padding: 8px 14px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); font-size: 13px; }
-.reg-reset:hover { background: rgba(255, 255, 255, 0.22); }
-
-@container (min-width: 560px) {
-  .reg-grille { flex-direction: row; }
-  .reg-onglets { flex-direction: column; width: 180px; padding: 12px 8px; overflow: visible; }
+// ---------- Fenêtre PDF : affiche n'importe quel PDF du site ----------
+const fenetrePdf = document.getElementById("fenetre-pdf");
+function ouvrirPdf(titre, url) {
+  document.getElementById("pdf-titre").textContent = titre;
+  document.getElementById("pdf-objet").setAttribute("data", url);
+  document.getElementById("pdf-lien").href = url;
+  ouvrirFenetre(fenetrePdf);
 }
 
-/* ---------- Fenêtre PDF ---------- */
-.fen-pdf {
-  top: 70px; left: 170px; min-width: 300px;
-  width: min(760px, calc(100vw - 110px)); height: min(540px, calc(100vh - 100px));
+// ---------- Explorateur de fichiers (fenêtre Fichiers) ----------
+// Pour ajouter un dossier : copie une ligne { nom: "...", enfants: [] } dans la liste voulue.
+const ARBORESCENCE = {
+  nom: "Dossier personnel",
+  enfants: [
+    { nom: "CV", action: "cv" },
+    { nom: "Musique", action: "musique" },
+    {
+      nom: "Projets",
+      enfants: [
+        {
+          nom: "Migration SharePoint",
+          enfants: [
+            { nom: "Présentation.pdf", icone: "pdf", fichier: "projets/migration-sharepoint.pdf" },
+          ],
+        },
+        { nom: "Script de création de comptes", enfants: [] },
+        { nom: "Petits scripts", enfants: [] },
+      ],
+    },
+  ],
+};
+const ICONE_DOSSIER = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg>';
+const ICONE_PDF = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M17 2h22l11 11v37H17z" fill="#f2f2f2"/><path d="M39 2v11h11z" fill="#c9c9c9"/><rect x="17" y="27" width="33" height="13" fill="#e95420"/><text x="33.5" y="37" text-anchor="middle" font-family="Ubuntu, sans-serif" font-size="10" font-weight="700" fill="#fff">PDF</text></svg>';
+const ICONES = { dossier: ICONE_DOSSIER, pdf: ICONE_PDF };
+const fichChemin = document.getElementById("fich-chemin");
+const fichGrille = document.getElementById("fich-grille");
+const fichTitre = fenetreFichiers.querySelector(".win-title");
+let cheminCourant = [];
+
+function trouverDossier(chemin) {
+  let noeud = ARBORESCENCE;
+  for (const nom of chemin) {
+    noeud = (noeud.enfants || []).find((e) => e.nom === nom);
+    if (!noeud) return null;
+  }
+  return noeud;
 }
+
+function afficherDossier(chemin) {
+  const dossier = trouverDossier(chemin);
+  cheminCourant = dossier ? chemin : [];
+  const courant = dossier || ARBORESCENCE;
+
+  // Fil d'Ariane cliquable : Dossier personnel › Projets › ...
+  fichChemin.textContent = "";
+  [ARBORESCENCE.nom, ...cheminCourant].forEach((nom, i, tous) => {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.textContent = nom;
+    bouton.addEventListener("click", () => afficherDossier(cheminCourant.slice(0, i)));
+    fichChemin.appendChild(bouton);
+    if (i < tous.length - 1) {
+      const sep = document.createElement("span");
+      sep.textContent = "›";
+      fichChemin.appendChild(sep);
+    }
+  });
+  fichTitre.textContent = cheminCourant.length ? cheminCourant[cheminCourant.length - 1] : "Fichiers";
+
+  // Contenu du dossier
+  fichGrille.textContent = "";
+  const enfants = courant.enfants || [];
+  if (!enfants.length) {
+    const vide = document.createElement("p");
+    vide.className = "fich-vide";
+    vide.textContent = "Ce dossier est vide pour le moment. La présentation arrivera bientôt.";
+    fichGrille.appendChild(vide);
+    return;
+  }
+  enfants.forEach((e) => {
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "fich";
+    bouton.innerHTML = ICONES[e.icone || "dossier"];
+    const nom = document.createElement("span");
+    nom.textContent = e.nom;
+    bouton.appendChild(nom);
+    // Un dossier s'ouvre dans la même fenêtre ; un PDF ou une application s'ouvrent dans leur fenêtre
+    bouton.addEventListener("click", () => {
+      if (e.action) lancer(e.action);
+      else if (e.fichier) ouvrirPdf(e.nom, e.fichier);
+      else afficherDossier([...cheminCourant, e.nom]);
+    });
+    fichGrille.appendChild(bouton);
+  });
+}
+function ouvrirDossier(chemin) {
+  afficherDossier(chemin);
+  ouvrirFenetre(fenetreFichiers);
+}
+afficherDossier([]);
+
+// ---------- Terminal ----------
+const termCorps = document.getElementById("terminal-corps");
+const termSortie = document.getElementById("terminal-sortie");
+const termSaisie = document.getElementById("terminal-saisie");
+const historique = [];
+let posHistorique = 0;
+
+function termEcrire(texte) {
+  const ligne = document.createElement("div");
+  ligne.textContent = texte;
+  termSortie.appendChild(ligne);
+}
+// Affiche la ligne tapée, précédée de l'invite de commande
+function termInvite(commande) {
+  const ligne = document.createElement("div");
+  const utilisateur = document.createElement("span");
+  utilisateur.className = "invite";
+  utilisateur.textContent = "guillaume@portfolio";
+  const chemin = document.createElement("span");
+  chemin.className = "chemin";
+  chemin.textContent = "~";
+  ligne.append(utilisateur, ":", chemin, "$ " + commande);
+  termSortie.appendChild(ligne);
+}
+
+const COMMANDES = {
+  help() {
+    [
+      "Commandes disponibles :",
+      "  help          afficher cette aide",
+      "  whoami        qui suis-je ?",
+      "  ls            lister les dossiers",
+      "  pwd           afficher le dossier courant",
+      "  date          afficher la date et l'heure",
+      "  echo <texte>  répéter un texte",
+      "  open <nom>    ouvrir cv, musique, fichiers ou projets",
+      "  snake         lancer le jeu Snake",
+      "  clear         effacer l'écran",
+      "  exit          fermer le terminal",
+    ].forEach(termEcrire);
+  },
+  whoami() { termEcrire("Guillaume Bury – Administrateur systèmes et réseaux, Reims."); },
+  ls() { termEcrire("cv  musique  projets"); },
+  pwd() { termEcrire("/home/guillaume"); },
+  date() { termEcrire(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium", timeZone: window.fuseauHoraire })); },
+  echo(args) { termEcrire(args.join(" ")); },
+  open(args) {
+    const cible = (args[0] || "").toLowerCase();
+    if (["cv", "musique", "fichiers", "projets"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
+    else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, fichiers, projets)");
+  },
+  snake() { termEcrire("Lancement de Snake…"); lancer("snake"); },
+  clear() { termSortie.textContent = ""; },
+  exit() { fenetreTerminal.classList.remove("open"); },
+};
+
+function executer(ligne) {
+  termInvite(ligne);
+  const [cmd, ...args] = ligne.trim().split(/\s+/);
+  if (!cmd) return;
+  if (Object.prototype.hasOwnProperty.call(COMMANDES, cmd)) COMMANDES[cmd](args);
+  else termEcrire("bash : " + cmd + " : commande introuvable");
+}
+
+termSaisie.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    const ligne = termSaisie.value;
+    if (ligne.trim()) historique.push(ligne);
+    posHistorique = historique.length;
+    termSaisie.value = "";
+    executer(ligne);
+    termCorps.scrollTop = termCorps.scrollHeight;
+  } else if (e.key === "ArrowUp" && posHistorique > 0) {
+    e.preventDefault();
+    termSaisie.value = historique[--posHistorique];
+  } else if (e.key === "ArrowDown") {
+    e.preventDefault();
+    posHistorique = Math.min(posHistorique + 1, historique.length);
+    termSaisie.value = historique[posHistorique] || "";
+  }
+});
+// Un clic dans le terminal place le curseur sur la ligne de commande (sauf pour sélectionner du texte)
+termCorps.addEventListener("click", () => {
+  if (!window.getSelection().toString()) termSaisie.focus();
+});
+
+termEcrire("Bienvenue sur le portfolio de Guillaume Bury.");
+termEcrire("Tape « help » pour voir les commandes disponibles.");
+termEcrire("");
