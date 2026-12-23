@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -273,6 +273,17 @@
     <div class="rz rz-se" data-dir="se"></div>
   </section>
 
+  <!-- Fenêtre PDF (affiche n'importe quel PDF du site) -->
+  <section class="window fen-pdf" id="fenetre-pdf" role="dialog" aria-label="Document PDF">
+    <header class="titlebar"><span class="win-title" id="pdf-titre">Document</span></header>
+    <div class="win-body">
+      <object id="pdf-objet" type="application/pdf">
+        <p class="fallback">Ton navigateur n'affiche pas les PDF ici.
+          <a id="pdf-lien" href="#" target="_blank" rel="noopener">Ouvrir le document dans un nouvel onglet</a></p>
+      </object>
+    </div>
+  </section>
+
   <!-- Menu "Afficher les applications" (comme sous Ubuntu) -->
   <div class="appgrid" id="menu-apps" hidden>
     <div class="search">
@@ -326,10 +337,11 @@
     <p class="aucun" id="aucun-resultat" hidden>Aucun résultat</p>
   </div>
 
-  <script src="script.js?v=7"></script>
-  <script src="musique/playlist.js?v=7"></script>
-  <script src="musique/lecteur.js?v=7"></script>
-  <script src="snake.js?v=7"></script>
-  <script src="parametres.js?v=7"></script>
+  <script src="script.js?v=9"></script>
+  <script src="musique/playlist.js?v=9"></script>
+  <script src="musique/lecteur.js?v=9"></script>
+  <script src="snake.js?v=9"></script>
+  <script src="fonds/liste.js?v=9"></script>
+  <script src="parametres.js?v=9"></script>
 </body>
 </html>
