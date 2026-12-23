@@ -12,6 +12,12 @@
    Seules les images réellement présentes dans le dossier apparaissent dans les Paramètres.
    ========================================================================== */
 const FONDS_IMAGES = [
+   { nom: "Cat",        fichier: "cat.png" },
+   { nom: "Dune",       fichier: "dune.jpeg" },
+   { nom: "jellyfish",  fichier: "jellyfish.jpg"},
+   { nom: "lobster",    fichier: "lobster.jpg"},
+   { nom: "minautor",   fichier: "minautor.jpg"},
+   { nom: "vagues",     fichier: "vagues.jpg"},
   // { nom: "Nom affiché dans les Paramètres", fichier: "nom-du-fichier.jpg" },
   // { nom: "Ma forêt", fichier: "foret.jpg" },
 ];
