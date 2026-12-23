@@ -202,6 +202,10 @@ const fenetreSnake = document.getElementById("fenetre-snake");
 
 function lancer(nom) {
   fermerMenu();
+  // « commande:argument » : la commande est avant les deux-points, l'argument après
+  const sep = nom.indexOf(":");
+  const arg = sep < 0 ? "" : nom.slice(sep + 1);
+  if (sep >= 0) nom = nom.slice(0, sep);
   switch (nom) {
     case "cv":
       ouvrirCV();
@@ -247,6 +251,15 @@ document.getElementById("dock-linkedin").addEventListener("click", (e) => {
   }
 });
 
+// ---------- Fenêtre PDF : affiche n'importe quel PDF du site ----------
+const fenetrePdf = document.getElementById("fenetre-pdf");
+function ouvrirPdf(titre, url) {
+  document.getElementById("pdf-titre").textContent = titre;
+  document.getElementById("pdf-objet").setAttribute("data", url);
+  document.getElementById("pdf-lien").href = url;
+  ouvrirFenetre(fenetrePdf);
+}
+
 // ---------- Explorateur de fichiers (fenêtre Fichiers) ----------
 // Pour ajouter un dossier : copie une ligne { nom: "...", enfants: [] } dans la liste voulue.
 const ARBORESCENCE = {
@@ -257,7 +270,12 @@ const ARBORESCENCE = {
     {
       nom: "Projets",
       enfants: [
-        { nom: "Migration SharePoint", enfants: [] },
+        {
+          nom: "Migration SharePoint",
+          enfants: [
+            { nom: "Présentation.pdf", icone: "pdf", fichier: "projets/migration-sharepoint.pdf" },
+          ],
+        },
         { nom: "Script de création de comptes", enfants: [] },
         { nom: "Petits scripts", enfants: [] },
       ],
@@ -265,6 +283,8 @@ const ARBORESCENCE = {
   ],
 };
 const ICONE_DOSSIER = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg>';
+const ICONE_PDF = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M17 2h22l11 11v37H17z" fill="#f2f2f2"/><path d="M39 2v11h11z" fill="#c9c9c9"/><rect x="17" y="27" width="33" height="13" fill="#e95420"/><text x="33.5" y="37" text-anchor="middle" font-family="Ubuntu, sans-serif" font-size="10" font-weight="700" fill="#fff">PDF</text></svg>';
+const ICONES = { dossier: ICONE_DOSSIER, pdf: ICONE_PDF };
 const fichChemin = document.getElementById("fich-chemin");
 const fichGrille = document.getElementById("fich-grille");
 const fichTitre = fenetreFichiers.querySelector(".win-title");
@@ -314,12 +334,16 @@ function afficherDossier(chemin) {
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "fich";
-    bouton.innerHTML = ICONE_DOSSIER;
+    bouton.innerHTML = ICONES[e.icone || "dossier"];
     const nom = document.createElement("span");
     nom.textContent = e.nom;
     bouton.appendChild(nom);
-    // Un dossier s'ouvre dans la même fenêtre ; CV et Musique lancent leur application
-    bouton.addEventListener("click", () => (e.action ? lancer(e.action) : afficherDossier([...cheminCourant, e.nom])));
+    // Un dossier s'ouvre dans la même fenêtre ; un PDF ou une application s'ouvrent dans leur fenêtre
+    bouton.addEventListener("click", () => {
+      if (e.action) lancer(e.action);
+      else if (e.fichier) ouvrirPdf(e.nom, e.fichier);
+      else afficherDossier([...cheminCourant, e.nom]);
+    });
     fichGrille.appendChild(bouton);
   });
 }
