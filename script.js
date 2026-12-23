@@ -395,14 +395,14 @@ const COMMANDES = {
     ].forEach(termEcrire);
   },
   whoami() { termEcrire("Guillaume Bury – Administrateur systèmes et réseaux, Reims. Auteur du site et disponible sur https://www.linkedin.com/in/guillaume-bury51/"); },
-  ls() { termEcrire("cv  musique  projets paramètres"); },
+  ls() { termEcrire("cv  musique  projets"); },
   pwd() { termEcrire("/home/guillaume"); },
   date() { termEcrire(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium", timeZone: window.fuseauHoraire })); },
   echo(args) { termEcrire(args.join(" ")); },
   open(args) {
     const cible = (args[0] || "").toLowerCase();
-    if (["cv", "musique", "fichiers","paramètres", "projets"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
-    else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, fichiers, paramètres, projets)");
+    if (["cv", "musique", "fichiers", "projets"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
+    else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, fichiers, projets)");
   },
   snake() { termEcrire("Lancement de Snake…"); lancer("snake"); },
   clear() { termSortie.textContent = ""; },
