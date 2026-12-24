@@ -228,6 +228,10 @@ function lancer(nom) {
       ouvrirFenetre(fenetreTerminal);
       termSaisie.focus();
       break;
+    case "diaporama":
+      if (typeof window.ouvrirDiaporama === "function" && window.ouvrirDiaporama(arg)) break;
+      afficherMessage("Le diaporama n'a pas pu se charger. Vérifie que diaporama.js et le dossier « projets » sont bien dans ton dépôt GitHub.");
+      break;
     case "snake":
       if (typeof window.demarrerSnake === "function") {
         ouvrirFenetre(fenetreSnake);
@@ -273,6 +277,7 @@ const ARBORESCENCE = {
         {
           nom: "Migration SharePoint",
           enfants: [
+            { nom: "Présentation", icone: "diapo", diaporama: "sharepoint" },
             { nom: "Présentation.pdf", icone: "pdf", fichier: "projets/migration-sharepoint.pdf" },
           ],
         },
@@ -284,7 +289,8 @@ const ARBORESCENCE = {
 };
 const ICONE_DOSSIER = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg>';
 const ICONE_PDF = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M17 2h22l11 11v37H17z" fill="#f2f2f2"/><path d="M39 2v11h11z" fill="#c9c9c9"/><rect x="17" y="27" width="33" height="13" fill="#e95420"/><text x="33.5" y="37" text-anchor="middle" font-family="Ubuntu, sans-serif" font-size="10" font-weight="700" fill="#fff">PDF</text></svg>';
-const ICONES = { dossier: ICONE_DOSSIER, pdf: ICONE_PDF };
+const ICONE_DIAPO = '<svg viewBox="0 0 64 52" aria-hidden="true"><rect x="6" y="3" width="52" height="34" rx="4" fill="#e95420"/><path d="M27 12v16l14-8z" fill="#fff"/><path d="M32 37v8M22 47h20" stroke="#c27bb0" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+const ICONES = { dossier: ICONE_DOSSIER, pdf: ICONE_PDF, diapo: ICONE_DIAPO };
 const fichChemin = document.getElementById("fich-chemin");
 const fichGrille = document.getElementById("fich-grille");
 const fichTitre = fenetreFichiers.querySelector(".win-title");
@@ -338,10 +344,11 @@ function afficherDossier(chemin) {
     const nom = document.createElement("span");
     nom.textContent = e.nom;
     bouton.appendChild(nom);
-    // Un dossier s'ouvre dans la même fenêtre ; un PDF ou une application s'ouvrent dans leur fenêtre
+    // Un dossier s'ouvre dans la même fenêtre ; un PDF, un diaporama ou une application s'ouvrent dans leur fenêtre
     bouton.addEventListener("click", () => {
       if (e.action) lancer(e.action);
       else if (e.fichier) ouvrirPdf(e.nom, e.fichier);
+      else if (e.diaporama) lancer("diaporama:" + e.diaporama);
       else afficherDossier([...cheminCourant, e.nom]);
     });
     fichGrille.appendChild(bouton);
@@ -388,13 +395,13 @@ const COMMANDES = {
       "  pwd           afficher le dossier courant",
       "  date          afficher la date et l'heure",
       "  echo <texte>  répéter un texte",
-      "  open <nom>    ouvrir cv, musique, fichiers, paramètres ou projets",
+      "  open <nom>    ouvrir cv, musique, fichiers ou projets",
       "  snake         lancer le jeu Snake",
       "  clear         effacer l'écran",
       "  exit          fermer le terminal",
     ].forEach(termEcrire);
   },
-  whoami() { termEcrire("Guillaume Bury – Administrateur systèmes et réseaux, Reims. Auteur du site et disponible sur https://www.linkedin.com/in/guillaume-bury51/"); },
+  whoami() { termEcrire("Guillaume Bury – Administrateur systèmes et réseaux, Reims."); },
   ls() { termEcrire("cv  musique  projets"); },
   pwd() { termEcrire("/home/guillaume"); },
   date() { termEcrire(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium", timeZone: window.fuseauHoraire })); },
