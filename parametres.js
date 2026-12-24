@@ -213,7 +213,9 @@
     });
   }));
 
+  $("reg-ranger").addEventListener("click", () => { if (window.reinitialiserBureau) window.reinitialiserBureau(); });
   $("reg-reinitialiser").addEventListener("click", () => {
+    if (window.reinitialiserBureau) window.reinitialiserBureau();
     r = Object.assign({}, DEFAUTS);
     appliquerTout();
     sauver();
