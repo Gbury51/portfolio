@@ -53,12 +53,7 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .dock-item.apps svg { fill: var(--texte-barre); stroke: none; }
 
 /* Bureau */
-.desktop {
-  position: fixed; inset: 30px 0 0 68px;
-  padding: 16px;
-  display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 96px);
-  grid-auto-columns: 96px; gap: 8px; align-content: start;
-}
+.desktop { position: fixed; inset: 30px 0 0 68px; overflow: hidden; touch-action: none; }
 
 @media (max-width: 600px) {
   .dock { width: 56px; }
@@ -427,3 +422,16 @@ a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
   .rz { display: none; }
   .diapo-commandes { flex-wrap: wrap; gap: 8px; }
 }
+
+/* ---------- Bureau : icônes libres, sélection et déplacement ---------- */
+.desk-icon { position: absolute; left: 0; top: 0; touch-action: none; user-select: none; -webkit-user-select: none; transition: left 0.12s, top 0.12s; }
+.deplacement .desk-icon { transition: none; }
+.deplacement .desk-icon.selected { z-index: 2; opacity: 0.9; }
+.lasso { position: absolute; z-index: 3; pointer-events: none; border: 1px solid #e95420; background: rgba(233, 84, 32, 0.2); }
+
+/* ---------- Pong (même présentation que Snake) ---------- */
+.fen-pong {
+  top: 75px; left: 200px; min-width: 260px;
+  width: min(640px, calc(100vw - 110px)); height: min(520px, calc(100vh - 100px));
+}
+.fen-pong:focus { outline: none; }
