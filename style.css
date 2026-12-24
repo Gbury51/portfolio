@@ -119,7 +119,7 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 
 /* Menu "Afficher les applications" */
 .appgrid {
-  position: fixed; inset: 30px 0 0 68px; z-index: 6;
+  position: fixed; inset: 30px 0 0 68px; z-index: 9;
   display: flex; flex-direction: column; align-items: center;
   padding: 36px 24px 24px; overflow-y: auto;
   background: rgba(24, 6, 18, 0.84); backdrop-filter: blur(14px);
@@ -372,4 +372,58 @@ a:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
 .fen-pdf {
   top: 70px; left: 170px; min-width: 300px;
   width: min(760px, calc(100vw - 110px)); height: min(540px, calc(100vh - 100px));
+}
+
+/* ---------- Diaporama (images + miniatures) ---------- */
+.fen-diapo {
+  top: 55px; left: 150px; min-width: 300px;
+  width: min(920px, calc(100vw - 110px)); height: min(580px, calc(100vh - 100px));
+}
+.fen-diapo:focus { outline: none; }
+.win-body.diapo { background: #14060f; container-type: inline-size; }
+.diapo-grille { height: 100%; display: flex; }
+.diapo-miniatures {
+  display: none; flex: none; width: 150px; margin: 0; padding: 10px 8px;
+  list-style: none; overflow-y: auto; background: #1d0b17;
+}
+.diapo-miniatures li + li { margin-top: 8px; }
+.diapo-miniatures button {
+  position: relative; display: block; width: 100%; overflow: hidden;
+  border: 2px solid transparent; border-radius: 6px; background: #000;
+}
+.diapo-miniatures button:hover { border-color: rgba(255, 255, 255, 0.4); }
+.diapo-miniatures button[aria-current="true"] { border-color: var(--orange); }
+.diapo-miniatures img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.diapo-miniatures .num { position: absolute; left: 4px; bottom: 3px; padding: 0 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.65); font-size: 11px; }
+@container (min-width: 600px) { .diapo-miniatures { display: block; } }
+
+.diapo-principal { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.diapo-principal:fullscreen { background: #000; }
+.diapo-zone { flex: 1; min-height: 0; container-type: size; display: grid; place-items: center; padding: 10px; }
+/* La diapositive garde toujours son format 16/9 et tient dans l'espace disponible */
+.diapo-scene { width: min(100cqw, 177.78cqh); aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #000; }
+.diapo-scene { touch-action: pan-y; user-select: none; }
+.diapo-scene img { display: block; width: 100%; height: 100%; -webkit-user-drag: none; }
+.diapo-progres { flex: none; height: 3px; background: rgba(255, 255, 255, 0.12); }
+.diapo-progres span { display: block; width: 0; height: 100%; background: var(--orange); transition: width 0.2s; }
+.diapo-commandes { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 12px; font-size: 13px; }
+.diapo-commandes button, .diapo-lien {
+  min-width: 32px; height: 32px; padding: 0 12px; border-radius: 16px;
+  display: inline-grid; place-items: center; background: rgba(255, 255, 255, 0.12);
+  color: #fff; font-size: 20px; text-decoration: none;
+}
+.diapo-commandes button:hover:not(:disabled), .diapo-lien:hover { background: rgba(255, 255, 255, 0.24); }
+.diapo-commandes button:disabled { opacity: 0.35; cursor: default; }
+.diapo-commandes .diapo-texte, .diapo-lien { font-size: 13px; }
+.diapo-lien { margin-left: auto; }
+.diapo-lien[hidden] + .diapo-texte { margin-left: auto; }
+
+/* ---------- Petits écrans (téléphone) : les fenêtres occupent toute la place à droite du dock ---------- */
+@media (max-width: 700px) {
+  .window:not(.maximized) {
+    top: 40px !important; left: 60px !important;
+    width: calc(100vw - 64px) !important; height: calc(100vh - 80px) !important;
+  }
+  .rz { display: none; }
+  .diapo-commandes { flex-wrap: wrap; gap: 8px; }
 }
