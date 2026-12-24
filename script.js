@@ -117,20 +117,187 @@ function initFenetre(win, options = {}) {
 const icone = document.getElementById("icone-cv");
 const fenetreCV = document.getElementById("fenetre-cv");
 
-// Icônes du bureau : un clic ou un double-clic ouvre l'application
+// ---------- Bureau : icônes libres (sélection, déplacement, lasso) ----------
+// Un clic sur une icône l'ouvre. On peut aussi la glisser n'importe où : elle se cale sur la grille.
+// Ctrl ou Maj + clic : ajouter à la sélection. Glisser sur le fond : sélectionner plusieurs icônes d'un coup.
+const bureau = document.getElementById("bureau");
 const iconesBureau = [...document.querySelectorAll(".desk-icon")];
+const CASE_L = 100, CASE_H = 104, MARGE = 16, ICONE_L = 88;   // taille d'une case de la grille et de l'icône
+const CLE_BUREAU = "portfolio-bureau";
+let positions = {};          // identifiant de l'icône -> { c: colonne, r: ligne }
+try { positions = JSON.parse(localStorage.getItem(CLE_BUREAU)) || {}; } catch (e) { positions = {}; }
+let ignorerClic = false;     // vrai juste après un glisser, pour ne pas ouvrir l'application par erreur
+
+const idIcone = (ic) => ic.dataset.lancer;
+const borner = (v, min, max) => Math.max(min, Math.min(max, v));
 function selectionner(ic) { iconesBureau.forEach((i) => i.classList.toggle("selected", i === ic)); }
 function ouvrirCV() {
   selectionner(icone);
   ouvrirFenetre(fenetreCV);
 }
+function tailleGrille() {
+  return {
+    cols: Math.max(1, Math.floor((bureau.clientWidth - 2 * MARGE) / CASE_L)),
+    rows: Math.max(1, Math.floor((bureau.clientHeight - 2 * MARGE) / CASE_H)),
+  };
+}
+function placer(ic, c, r) {
+  ic._c = c;
+  ic._r = r;
+  ic.style.left = MARGE + c * CASE_L + (CASE_L - ICONE_L) / 2 + "px";
+  ic.style.top = MARGE + r * CASE_H + "px";
+}
+function caseLibreProche(occupees, c0, r0, cols, rows) {
+  let meilleure = null, distance = Infinity;
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      if (occupees.has(c + "," + r)) continue;
+      const d = (c - c0) ** 2 + (r - r0) ** 2;
+      if (d < distance) { distance = d; meilleure = [c, r]; }
+    }
+  }
+  return meilleure || [c0, r0];
+}
+// Première case libre en parcourant le bureau colonne par colonne (disposition d'origine)
+function premiereCaseLibre(occupees, cols, rows) {
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      if (!occupees.has(c + "," + r)) return [c, r];
+    }
+  }
+  return [0, 0];
+}
+// Place chaque icône à sa case enregistrée ; les autres prennent la première case libre (colonne par colonne)
+function disposerIcones() {
+  const { cols, rows } = tailleGrille();
+  const occupees = new Set();
+  const sansPlace = [];
+  iconesBureau.forEach((ic) => {
+    const p = positions[idIcone(ic)];
+    const valide = p && Number.isInteger(p.c) && Number.isInteger(p.r) && p.c >= 0 && p.r >= 0 && p.c < cols && p.r < rows;
+    if (valide && !occupees.has(p.c + "," + p.r)) { placer(ic, p.c, p.r); occupees.add(p.c + "," + p.r); }
+    else sansPlace.push(ic);
+  });
+  sansPlace.forEach((ic) => {
+    const [c, r] = premiereCaseLibre(occupees, cols, rows);
+    placer(ic, c, r);
+    occupees.add(c + "," + r);
+  });
+}
+function sauverBureau() {
+  iconesBureau.forEach((ic) => { positions[idIcone(ic)] = { c: ic._c, r: ic._r }; });
+  try { localStorage.setItem(CLE_BUREAU, JSON.stringify(positions)); } catch (e) { /* stockage indisponible */ }
+}
+// Appelée par les Paramètres : remet les icônes à leur place d'origine
+window.reinitialiserBureau = function () {
+  positions = {};
+  try { localStorage.removeItem(CLE_BUREAU); } catch (e) { /* stockage indisponible */ }
+  disposerIcones();
+};
+disposerIcones();
+window.addEventListener("resize", disposerIcones);
+
+// Clic simple : sélectionner et ouvrir (sauf juste après un glisser ou avec Ctrl / Maj)
 iconesBureau.forEach((ic) => ic.addEventListener("click", () => {
+  if (ignorerClic) return;
   selectionner(ic);
   lancer(ic.dataset.lancer);
 }));
-document.getElementById("bureau").addEventListener("click", (e) => {
+bureau.addEventListener("click", (e) => {
+  if (ignorerClic) return;
   if (!e.target.closest(".desk-icon")) selectionner(null);
 });
+function bloquerClicBref() { ignorerClic = true; setTimeout(() => { ignorerClic = false; }, 60); }
+
+// --- Glisser une icône (ou toute la sélection) ---
+let glisse = null;
+// --- Lasso : rectangle de sélection tracé sur le fond ---
+let lasso = null;
+
+bureau.addEventListener("pointerdown", (e) => {
+  if (e.button !== 0) return;
+  const ic = e.target.closest(".desk-icon");
+  if (ic) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) {            // ajouter ou retirer de la sélection, sans ouvrir
+      ic.classList.toggle("selected");
+      bloquerClicBref();
+      return;
+    }
+    if (!ic.classList.contains("selected")) selectionner(ic);
+    glisse = {
+      id: e.pointerId, x: e.clientX, y: e.clientY, actif: false,
+      groupe: iconesBureau.filter((i) => i.classList.contains("selected")).map((i) => ({ ic: i, left: i.offsetLeft, top: i.offsetTop })),
+    };
+    ic.setPointerCapture(e.pointerId);
+  } else if (e.target === bureau) {
+    const ajout = e.ctrlKey || e.metaKey || e.shiftKey;
+    lasso = { id: e.pointerId, x: e.clientX, y: e.clientY, actif: false, boite: null, base: ajout ? iconesBureau.filter((i) => i.classList.contains("selected")) : [] };
+    if (!ajout) selectionner(null);
+    bureau.setPointerCapture(e.pointerId);
+  }
+});
+
+bureau.addEventListener("pointermove", (e) => {
+  if (glisse && e.pointerId === glisse.id) {
+    const dx = e.clientX - glisse.x, dy = e.clientY - glisse.y;
+    if (!glisse.actif) {
+      if (Math.hypot(dx, dy) < 6) return;                 // en dessous, c'est un simple clic
+      glisse.actif = true;
+      bureau.classList.add("deplacement");
+    }
+    glisse.groupe.forEach(({ ic, left, top }) => {
+      ic.style.left = borner(left + dx, 0, bureau.clientWidth - ICONE_L) + "px";
+      ic.style.top = borner(top + dy, 0, bureau.clientHeight - ic.offsetHeight) + "px";
+    });
+  } else if (lasso && e.pointerId === lasso.id) {
+    const dx = e.clientX - lasso.x, dy = e.clientY - lasso.y;
+    if (!lasso.actif) {
+      if (Math.hypot(dx, dy) < 4) return;
+      lasso.actif = true;
+      lasso.boite = document.createElement("div");
+      lasso.boite.className = "lasso";
+      bureau.appendChild(lasso.boite);
+    }
+    const zone = bureau.getBoundingClientRect();
+    const x1 = Math.min(lasso.x, e.clientX), x2 = Math.max(lasso.x, e.clientX);
+    const y1 = Math.min(lasso.y, e.clientY), y2 = Math.max(lasso.y, e.clientY);
+    Object.assign(lasso.boite.style, { left: x1 - zone.left + "px", top: y1 - zone.top + "px", width: x2 - x1 + "px", height: y2 - y1 + "px" });
+    iconesBureau.forEach((ic) => {
+      const r = ic.getBoundingClientRect();
+      const dedans = r.left < x2 && r.right > x1 && r.top < y2 && r.bottom > y1;
+      ic.classList.toggle("selected", dedans || lasso.base.includes(ic));
+    });
+  }
+});
+
+function finGlisser(e) {
+  if (glisse && e.pointerId === glisse.id) {
+    const g = glisse;
+    glisse = null;
+    bureau.classList.remove("deplacement");
+    if (!g.actif) return;                                   // simple clic : le gestionnaire de clic ouvre l'application
+    bloquerClicBref();
+    // Chaque icône se cale sur la case la plus proche ; si elle est occupée, sur la case libre voisine
+    const { cols, rows } = tailleGrille();
+    const deplacees = new Set(g.groupe.map((x) => x.ic));
+    const occupees = new Set(iconesBureau.filter((i) => !deplacees.has(i)).map((i) => i._c + "," + i._r));
+    g.groupe.forEach(({ ic }) => {
+      const c = borner(Math.round((ic.offsetLeft - MARGE - (CASE_L - ICONE_L) / 2) / CASE_L), 0, cols - 1);
+      const r = borner(Math.round((ic.offsetTop - MARGE) / CASE_H), 0, rows - 1);
+      const [cc, rr] = caseLibreProche(occupees, c, r, cols, rows);
+      occupees.add(cc + "," + rr);
+      placer(ic, cc, rr);
+    });
+    if (e.type === "pointerup") sauverBureau();
+    else disposerIcones();
+  } else if (lasso && e.pointerId === lasso.id) {
+    if (lasso.actif) { lasso.boite.remove(); bloquerClicBref(); }
+    lasso = null;
+  }
+}
+bureau.addEventListener("pointerup", finGlisser);
+bureau.addEventListener("pointercancel", finGlisser);
+
 
 // ---------- Fenêtre Musique (la logique du lecteur est dans musique/lecteur.js) ----------
 
@@ -220,6 +387,9 @@ function lancer(nom) {
     case "projets":
       ouvrirDossier(["Projets"]);
       break;
+    case "profil":
+      ouvrirDossier(["Profil"]);
+      break;
     case "parametres":
       if (typeof window.ouvrirParametres === "function") window.ouvrirParametres();
       else afficherMessage("Les paramètres n'ont pas pu se charger. Vérifie que le fichier parametres.js est bien à la racine de ton dépôt GitHub.");
@@ -231,6 +401,12 @@ function lancer(nom) {
     case "diaporama":
       if (typeof window.ouvrirDiaporama === "function" && window.ouvrirDiaporama(arg)) break;
       afficherMessage("Le diaporama n'a pas pu se charger. Vérifie que diaporama.js et le dossier « projets » sont bien dans ton dépôt GitHub.");
+      break;
+    case "pong":
+      if (typeof window.demarrerPong === "function") {
+        ouvrirFenetre(document.getElementById("fenetre-pong"));
+        window.demarrerPong();
+      } else afficherMessage("Le jeu n'a pas pu se charger. Vérifie que le fichier pong.js est bien à la racine de ton dépôt GitHub.");
       break;
     case "snake":
       if (typeof window.demarrerSnake === "function") {
@@ -281,8 +457,15 @@ const ARBORESCENCE = {
             { nom: "Présentation.pdf", icone: "pdf", fichier: "projets/migration-sharepoint.pdf" },
           ],
         },
-        { nom: "Script de création de comptes", enfants: [] },
-        { nom: "Petits scripts", enfants: [] },
+        { nom: "Script de création de comptes", enfants: [], vide: "Ce dossier est vide pour le moment. La présentation arrivera bientôt." },
+        { nom: "Petits scripts", enfants: [], vide: "Ce dossier est vide pour le moment. La présentation arrivera bientôt." },
+      ],
+    },
+    {
+      nom: "Profil",
+      enfants: [
+        { nom: "À propos de moi", enfants: [] },
+        { nom: "Passe-temps", enfants: [] },
       ],
     },
   ],
@@ -332,7 +515,7 @@ function afficherDossier(chemin) {
   if (!enfants.length) {
     const vide = document.createElement("p");
     vide.className = "fich-vide";
-    vide.textContent = "Ce dossier est vide pour le moment. La présentation arrivera bientôt.";
+    vide.textContent = courant.vide || "Ce dossier est vide pour le moment.";
     fichGrille.appendChild(vide);
     return;
   }
@@ -395,23 +578,25 @@ const COMMANDES = {
       "  pwd           afficher le dossier courant",
       "  date          afficher la date et l'heure",
       "  echo <texte>  répéter un texte",
-      "  open <nom>    ouvrir cv, musique, fichiers ou projets",
+      "  open <nom>    ouvrir cv, musique, profil, projets ou fichiers",
       "  snake         lancer le jeu Snake",
+      "  pong          jouer au Pong contre l'ordinateur",
       "  clear         effacer l'écran",
       "  exit          fermer le terminal",
     ].forEach(termEcrire);
   },
   whoami() { termEcrire("Guillaume Bury – Administrateur systèmes et réseaux, Reims."); },
-  ls() { termEcrire("cv  musique  projets"); },
+  ls() { termEcrire("cv  musique  profil  projets"); },
   pwd() { termEcrire("/home/guillaume"); },
   date() { termEcrire(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium", timeZone: window.fuseauHoraire })); },
   echo(args) { termEcrire(args.join(" ")); },
   open(args) {
     const cible = (args[0] || "").toLowerCase();
-    if (["cv", "musique", "fichiers", "projets"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
-    else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, fichiers, projets)");
+    if (["cv", "musique", "fichiers", "projets", "profil"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
+    else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, profil, projets, fichiers)");
   },
   snake() { termEcrire("Lancement de Snake…"); lancer("snake"); },
+  pong() { termEcrire("Lancement de Pong…"); lancer("pong"); },
   clear() { termSortie.textContent = ""; },
   exit() { fenetreTerminal.classList.remove("open"); },
 };
