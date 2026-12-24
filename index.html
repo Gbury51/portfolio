@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -284,6 +284,27 @@
     </div>
   </section>
 
+  <!-- Fenêtre Diaporama -->
+  <section class="window fen-diapo" id="fenetre-diapo" role="dialog" aria-label="Diaporama" tabindex="0">
+    <header class="titlebar"><span class="win-title" id="diapo-titre-fenetre">Présentation</span></header>
+    <div class="win-body diapo">
+      <div class="diapo-grille">
+        <ol class="diapo-miniatures" id="diapo-miniatures" aria-label="Diapositives"></ol>
+        <div class="diapo-principal" id="diapo-principal">
+          <div class="diapo-zone"><div class="diapo-scene" id="diapo-scene"><img id="diapo-image" alt="" draggable="false"></div></div>
+          <div class="diapo-progres"><span id="diapo-progres"></span></div>
+          <div class="diapo-commandes">
+            <button type="button" id="diapo-prec" aria-label="Diapositive précédente">&#8249;</button>
+            <span id="diapo-compteur">1 / 1</span>
+            <button type="button" id="diapo-suiv" aria-label="Diapositive suivante">&#8250;</button>
+            <a class="diapo-lien" id="diapo-pdf" href="#" target="_blank" rel="noopener" hidden>Télécharger le PDF</a>
+            <button type="button" class="diapo-texte" id="diapo-plein">Plein écran</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Menu "Afficher les applications" (comme sous Ubuntu) -->
   <div class="appgrid" id="menu-apps" hidden>
     <div class="search">
@@ -337,11 +358,13 @@
     <p class="aucun" id="aucun-resultat" hidden>Aucun résultat</p>
   </div>
 
-  <script src="script.js?v=9"></script>
-  <script src="musique/playlist.js?v=9"></script>
-  <script src="musique/lecteur.js?v=9"></script>
-  <script src="snake.js?v=9"></script>
-  <script src="fonds/liste.js?v=9"></script>
-  <script src="parametres.js?v=9"></script>
+  <script src="script.js?v=10"></script>
+  <script src="musique/playlist.js?v=10"></script>
+  <script src="musique/lecteur.js?v=10"></script>
+  <script src="snake.js?v=10"></script>
+  <script src="fonds/liste.js?v=10"></script>
+  <script src="parametres.js?v=10"></script>
+  <script src="diaporama.js?v=10"></script>
+  <script src="projets/migration-sharepoint.js?v=10"></script>
 </body>
 </html>
