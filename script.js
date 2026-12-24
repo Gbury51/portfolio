@@ -390,6 +390,9 @@ function lancer(nom) {
     case "profil":
       ouvrirDossier(["Profil"]);
       break;
+    case "jeux":
+      ouvrirDossier(["Jeux"]);
+      break;
     case "parametres":
       if (typeof window.ouvrirParametres === "function") window.ouvrirParametres();
       else afficherMessage("Les paramètres n'ont pas pu se charger. Vérifie que le fichier parametres.js est bien à la racine de ton dépôt GitHub.");
@@ -468,12 +471,21 @@ const ARBORESCENCE = {
         { nom: "Passe-temps", enfants: [] },
       ],
     },
+    {
+      nom: "Jeux",
+      enfants: [
+        { nom: "Snake", icone: "snake", action: "snake" },
+        { nom: "Pong", icone: "pong", action: "pong" },
+      ],
+    },
   ],
 };
 const ICONE_DOSSIER = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg>';
 const ICONE_PDF = '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M17 2h22l11 11v37H17z" fill="#f2f2f2"/><path d="M39 2v11h11z" fill="#c9c9c9"/><rect x="17" y="27" width="33" height="13" fill="#e95420"/><text x="33.5" y="37" text-anchor="middle" font-family="Ubuntu, sans-serif" font-size="10" font-weight="700" fill="#fff">PDF</text></svg>';
 const ICONE_DIAPO = '<svg viewBox="0 0 64 52" aria-hidden="true"><rect x="6" y="3" width="52" height="34" rx="4" fill="#e95420"/><path d="M27 12v16l14-8z" fill="#fff"/><path d="M32 37v8M22 47h20" stroke="#c27bb0" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
-const ICONES = { dossier: ICONE_DOSSIER, pdf: ICONE_PDF, diapo: ICONE_DIAPO };
+const ICONE_SNAKE = '<svg viewBox="0 0 64 52" aria-hidden="true"><rect x="8" y="2" width="48" height="48" rx="9" fill="#2c001e" stroke="#c27bb0" stroke-opacity=".5" stroke-width="2"/><path d="M17 38h15a6 6 0 0 0 0-12h-8a6 6 0 0 1 0-12h16" fill="none" stroke="#e95420" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="43" cy="14" r="3" fill="#fff"/><circle cx="47" cy="38" r="3.5" fill="#8ae234"/></svg>';
+const ICONE_PONG = '<svg viewBox="0 0 64 52" aria-hidden="true"><rect x="8" y="2" width="48" height="48" rx="9" fill="#2c001e" stroke="#c27bb0" stroke-opacity=".5" stroke-width="2"/><path d="M32 7v38" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 4"/><rect x="14" y="14" width="5" height="18" rx="1.5" fill="#fff"/><rect x="45" y="22" width="5" height="18" rx="1.5" fill="#e95420"/><circle cx="31" cy="27" r="3.6" fill="#8ae234"/></svg>';
+const ICONES = { dossier: ICONE_DOSSIER, pdf: ICONE_PDF, diapo: ICONE_DIAPO, snake: ICONE_SNAKE, pong: ICONE_PONG };
 const fichChemin = document.getElementById("fich-chemin");
 const fichGrille = document.getElementById("fich-grille");
 const fichTitre = fenetreFichiers.querySelector(".win-title");
@@ -578,7 +590,7 @@ const COMMANDES = {
       "  pwd           afficher le dossier courant",
       "  date          afficher la date et l'heure",
       "  echo <texte>  répéter un texte",
-      "  open <nom>    ouvrir cv, musique, profil, projets ou fichiers",
+      "  open <nom>    ouvrir cv, musique, profil, projets, jeux ou fichiers",
       "  snake         lancer le jeu Snake",
       "  pong          jouer au Pong contre l'ordinateur",
       "  clear         effacer l'écran",
@@ -586,14 +598,14 @@ const COMMANDES = {
     ].forEach(termEcrire);
   },
   whoami() { termEcrire("Guillaume Bury – Administrateur systèmes et réseaux, Reims."); },
-  ls() { termEcrire("cv  musique  profil  projets"); },
+  ls() { termEcrire("cv  jeux  musique  profil  projets"); },
   pwd() { termEcrire("/home/guillaume"); },
   date() { termEcrire(new Date().toLocaleString("fr-FR", { dateStyle: "full", timeStyle: "medium", timeZone: window.fuseauHoraire })); },
   echo(args) { termEcrire(args.join(" ")); },
   open(args) {
     const cible = (args[0] || "").toLowerCase();
-    if (["cv", "musique", "fichiers", "projets", "profil"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
-    else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, profil, projets, fichiers)");
+    if (["cv", "musique", "fichiers", "projets", "profil", "jeux"].includes(cible)) { termEcrire("Ouverture de " + cible + "…"); lancer(cible); }
+    else termEcrire(args.length ? "open : « " + args[0] + " » introuvable" : "open : indique quoi ouvrir (cv, musique, profil, projets, jeux, fichiers)");
   },
   snake() { termEcrire("Lancement de Snake…"); lancer("snake"); },
   pong() { termEcrire("Lancement de Pong…"); lancer("pong"); },
