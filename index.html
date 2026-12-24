@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&family=Ubuntu+Mono&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 
@@ -81,6 +81,12 @@
       <svg class="ic-dossier" viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg>
       <span>Projets</span>
     </button>
+
+    <button class="desk-icon" type="button" data-lancer="profil">
+      <svg class="ic-dossier" viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v32a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#8f3f7d"/><path d="M4 18a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c27bb0"/></svg>
+      <span>Profil</span>
+    </button>
+
 
     <button class="desk-icon" type="button" data-lancer="parametres">
       <svg viewBox="0 0 48 56" aria-hidden="true">
@@ -250,6 +256,7 @@
           <section id="reg-fond">
             <h2>Arrière-plan</h2>
             <div class="fonds" id="liste-fonds"></div>
+            <button type="button" class="reg-reset" id="reg-ranger">Ranger les icônes du bureau</button>
           </section>
           <section id="reg-apparence" hidden>
             <h2>Couleur des barres</h2>
@@ -305,6 +312,20 @@
     </div>
   </section>
 
+  <!-- Fenêtre Pong (lancée par la commande « pong » du terminal) -->
+  <section class="window fen-pong" id="fenetre-pong" role="dialog" aria-label="Pong" tabindex="0">
+    <header class="titlebar"><span class="win-title">Pong</span></header>
+    <div class="win-body snake">
+      <div class="snake-barre">
+        <span>Toi : <b id="pong-score-j">0</b></span>
+        <span>Ordinateur : <b id="pong-score-o">0</b></span>
+        <button type="button" id="pong-action">Démarrer</button>
+      </div>
+      <div class="snake-zone"><canvas id="pong-canvas" width="600" height="400" aria-label="Terrain de Pong"></canvas></div>
+      <p class="snake-aide">Souris, doigt ou ↑ ↓ (Z / S) pour déplacer ta raquette · Espace : pause · Premier à 7 points</p>
+    </div>
+  </section>
+
   <!-- Menu "Afficher les applications" (comme sous Ubuntu) -->
   <div class="appgrid" id="menu-apps" hidden>
     <div class="search">
@@ -329,6 +350,12 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
         </span>
         <span class="app-name">Projets</span>
+      </button>
+      <button class="app" type="button" data-action="profil">
+        <span class="app-icon tuile" style="background:#0e7c86">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+        </span>
+        <span class="app-name">Profil</span>
       </button>
       <button class="app" type="button" data-action="parametres">
         <span class="app-icon tuile" style="background:#4e9a06">
@@ -358,13 +385,14 @@
     <p class="aucun" id="aucun-resultat" hidden>Aucun résultat</p>
   </div>
 
-  <script src="script.js?v=10"></script>
-  <script src="musique/playlist.js?v=10"></script>
-  <script src="musique/lecteur.js?v=10"></script>
-  <script src="snake.js?v=10"></script>
-  <script src="fonds/liste.js?v=10"></script>
-  <script src="parametres.js?v=10"></script>
-  <script src="diaporama.js?v=10"></script>
-  <script src="projets/migration-sharepoint.js?v=10"></script>
+  <script src="script.js?v=11"></script>
+  <script src="musique/playlist.js?v=11"></script>
+  <script src="musique/lecteur.js?v=11"></script>
+  <script src="snake.js?v=11"></script>
+  <script src="pong.js?v=11"></script>
+  <script src="fonds/liste.js?v=11"></script>
+  <script src="parametres.js?v=11"></script>
+  <script src="diaporama.js?v=11"></script>
+  <script src="projets/migration-sharepoint.js?v=11"></script>
 </body>
 </html>
